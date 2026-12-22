@@ -1,5 +1,14 @@
 # Novità
 
+## 0.2.1 (22 dicembre 2026)
+
+- **Caratteri ad alta definizione** nel terminale. Il nuovo pulsante *Carattere* sul monitor passa da *Nitido* a *Pixel* (quello di prima) e *3270*, ispirato ai terminali dei mainframe.
+- **Logo d'avvio**: il monitor si accende e il fascio disegna la sigma. Un clic o un tasto lo saltano; si spegne da Opzioni.
+- Corretta la lettera "f", che restava staccata dalle altre.
+- Il grassetto non è più sbavato e il testo su fondo chiaro si legge meglio.
+- Righe del monitor più leggere all'inizio; il cursore *Righe* le regola come prima.
+- Programma e installer più piccoli.
+
 ## 0.2.0 (22 dicembre 2026)
 
 - **Installer**: installazione per l'utente, senza permessi di amministratore, con collegamenti nel menu Start e sul desktop e disinstallazione da *App installate*.

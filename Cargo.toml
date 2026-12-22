@@ -1,6 +1,6 @@
 [package]
 name = "sumconnex"
-version = "0.2.0"
+version = "0.2.1"
 description = "Sum Connex - terminale e file manager per gli apparecchi di casa"
 authors = ["Stefano Alessandri"]
 license = "MIT"
@@ -44,7 +44,7 @@ sha2 = "0.11.3"
 tempfile = "3"
 
 [profile.release]
-opt-level = 3
+opt-level = "s" # più piccolo: aggiornamenti più rapidi da scaricare
 lto = true
 codegen-units = 1
 strip = true

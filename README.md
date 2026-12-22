@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.2.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.2.0">
+  <img src="https://img.shields.io/badge/versione-0.2.1-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.2.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.2.0.** Funzionano terminale SSH, Telnet, seriale e TCP, i file con SFTP, lo schedario e una ricerca semplice in rete. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.2.1.** Funzionano terminale SSH, Telnet, seriale e TCP, i file con SFTP, lo schedario e una ricerca semplice in rete. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -76,7 +76,8 @@ Immagini della dimostrazione: apparecchi, indirizzi e file sono inventati.
 <td><a href="docs/screenshots/03-terminale-ambra.jpg"><img src="docs/screenshots/03-terminale-ambra.jpg" alt="Terminale a fosfori ambra"></a><p align="center"><sub><b>Terminale</b> · fosfori ambra, collegamento a uno switch</sub></p></td>
 </tr>
 <tr>
-<td colspan="2"><a href="docs/screenshots/05-apparecchio.jpg"><img src="docs/screenshots/05-apparecchio.jpg" alt="Nuovo apparecchio"></a><p align="center"><sub><b>Schedario</b> · la scheda di un nuovo apparecchio</sub></p></td>
+<td><a href="docs/screenshots/05-apparecchio.jpg"><img src="docs/screenshots/05-apparecchio.jpg" alt="Nuovo apparecchio"></a><p align="center"><sub><b>Schedario</b> · la scheda di un nuovo apparecchio</sub></p></td>
+<td><a href="docs/screenshots/00-avvio.jpg"><img src="docs/screenshots/00-avvio.jpg" alt="Logo d'avvio"></a><p align="center"><sub><b>Avvio</b> · il fascio disegna il logo</sub></p></td>
 </tr>
 </table>
 
@@ -101,7 +102,7 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - **Telnet**, **porta seriale** (velocità, bit, parità, stop, controllo di flusso) e **TCP diretto**.
 - Più sessioni insieme, 10.000 righe di storico, ricollegamento con Invio.
 - Emulazione xterm con 256 colori e colori reali; a fosfori diventano sfumature della stessa tinta.
-- Monitor regolabile: fosfori per ogni apparecchio, luminosità, righe, dimensione del testo.
+- Monitor regolabile: fosfori per ogni apparecchio, luminosità, righe, dimensione del testo e tre caratteri (nitido, pixel, 3270).
 
 ### File
 - Due pannelli, ognuno su questo computer o su un apparecchio con SFTP. Si copia anche **da un apparecchio all'altro**.
@@ -167,8 +168,6 @@ Scarica `SumConnex-Setup-<versione>.exe` dalle [Release](https://github.com/drav
 
 All'avvio, al massimo una volta al giorno, Sum Connex guarda se nelle Release c'è una versione più recente e in quel caso mostra un pulsante giallo in alto. Con un clic scarica l'installer, ne controlla l'impronta SHA-256, si chiude, si aggiorna e si riapre. Il controllo si può spegnere, o fare a mano, da **Opzioni**.
 
-Finché il repository è privato serve una chiave di accesso GitHub (*fine-grained token*) limitata a `sum-connex` con *Contents: Read-only*, da incollare in Opzioni.
-
 ## Compilare dai sorgenti
 
 Requisiti: [Rust](https://rustup.rs) stable.
@@ -213,7 +212,7 @@ ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
   demo.js             motore simulato per la dimostrazione nel browser
 installer/            script e immagini dell'installer (NSIS)
 tests/                collaudo con server veri
-tools/cornici.py      genera i caratteri per linee e blocchi
+tools/cornici.py      prepara i caratteri del terminale, con linee e blocchi
 docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 ```
 
@@ -221,7 +220,7 @@ docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 
 Grazie a Simon Tatham e agli autori di [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), e a Martin Přikryl e agli autori di [WinSCP](https://winscp.net), che sono il punto di riferimento del progetto. Sum Connex è indipendente e non è affiliato a nessuno dei due.
 
-Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [xterm.js](https://xtermjs.org) e i caratteri [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL).
+Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [xterm.js](https://xtermjs.org) e i caratteri [IBM Plex Mono](https://github.com/IBM/plex) (qui adattato con il nome "Sum Nitido"), [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL), [3270font](https://github.com/rbanffy/3270font) (BSD).
 
 Le versioni sono descritte in [CHANGELOG.md](CHANGELOG.md).
 

@@ -1,16 +1,29 @@
 #!/usr/bin/env python3
-"""Genera ui/fonts/sumbox.woff2: linee, blocchi e retini (U+2500-259F) nella cella di VT323,
-che non li contiene. Servono a programmi come htop, mc e ai menu testuali.
-Uso: python3 tools/cornici.py VT323-Regular.ttf"""
+"""Prepara un carattere per il terminale: ui/fonts/<nome>.woff2 senza legature (che falsano la
+larghezza delle celle) e ui/fonts/<nome>-box.woff2 con linee, blocchi e retini (U+2500-259F)
+disegnati nella stessa cella. Il terzo argomento, facoltativo, cambia il nome interno del
+carattere, come chiede la licenza OFL quando il nome originale è riservato. Servono a programmi come htop, mc e ai menu testuali.
+Uso: python3 tools/cornici.py VT323-Regular.ttf vt323"""
 import sys, unicodedata as U
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 src = TTFont(sys.argv[1])
-src.flavor = "woff2"; src.save("ui/fonts/vt323.woff2")
-W, A, D = 400, src["hhea"].ascent, src["hhea"].descent
-H, CX, CY, L, HV, G = A - D, W // 2, (A + D) // 2, 40, 100, 60
+name = sys.argv[2]
+from fontTools import subset
+o = subset.Options(layout_features=[], hinting=True, name_IDs=["*"], notdef_outline=True)
+sub = subset.Subsetter(o)
+sub.populate(unicodes=[c for c in src.getBestCmap() if c < 0x2500 or c >= 0x25A0])
+W = src["hmtx"][src.getBestCmap()[ord("0")]][0]
+sub.subset(src)
+if len(sys.argv) > 3:
+    for r in src["name"].names:
+        if r.nameID in (1, 3, 4, 6, 16, 18): r.string = sys.argv[3]
+src.flavor = "woff2"; src.save(f"ui/fonts/{name}.woff2")
+A, D = src["hhea"].ascent, src["hhea"].descent
+H, CX, CY = A - D, W // 2, (A + D) // 2
+L, HV, G = W * 0.1, W * 0.25, W * 0.15
 glyphs, cmap, metrics = {}, {}, {}
 
 def add(cp, rects):
@@ -94,6 +107,6 @@ for i, q in enumerate(["LL", "LR", "UL", "UL LL LR", "UL LR", "UL UR LL", "UL UR
 p = TTGlyphPen(None); glyphs[".notdef"] = p.glyph(); metrics[".notdef"] = (W, 0)
 fb = FontBuilder(src["head"].unitsPerEm, isTTF=True)
 fb.setupGlyphOrder([".notdef"] + [g for g in glyphs if g != ".notdef"]); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs)
-fb.setupHorizontalMetrics(metrics); fb.setupHorizontalHeader(ascent=A, descent=D); fb.setupNameTable({"familyName": "SumBox", "styleName": "Regular"})
+fb.setupHorizontalMetrics(metrics); fb.setupHorizontalHeader(ascent=A, descent=D); fb.setupNameTable({"familyName": "SumBox " + name, "styleName": "Regular"})
 fb.setupOS2(sTypoAscender=A, sTypoDescender=D, usWinAscent=A, usWinDescent=-D); fb.setupPost()
-fb.font.flavor = "woff2"; fb.save("ui/fonts/sumbox.woff2"); print(len(cmap), "caratteri")
+fb.font.flavor = "woff2"; fb.save(f"ui/fonts/{name}-box.woff2"); print(len(cmap), "caratteri")

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.2.0">
+  <img src="https://img.shields.io/badge/version-0.2.1-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.2.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -26,7 +26,7 @@
 ---
 
 > [!NOTE]
-> **Version 0.2.0.** SSH, Telnet, serial and TCP terminals, SFTP files, the address book and a simple network search work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
+> **Version 0.2.1.** SSH, Telnet, serial and TCP terminals, SFTP files, the address book and a simple network search work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 
@@ -98,7 +98,7 @@ With [Rust](https://rustup.rs) stable on Windows 10 or 11: `cargo build --releas
 
 ## Credits
 
-Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. It uses [xterm.js](https://xtermjs.org) (MIT) and the VT323, Silkscreen and Arimo fonts (OFL).
+Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. It uses [xterm.js](https://xtermjs.org) (MIT) and fonts based on IBM Plex Mono, VT323, Silkscreen, Arimo (OFL) and 3270font (BSD).
 
 ## License
 

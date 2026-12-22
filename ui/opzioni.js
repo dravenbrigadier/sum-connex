@@ -8,10 +8,10 @@ const Opt=(()=>{
   Dlg.open({id:'upd',title:'Aggiornamento',html:'<p id="u-t">Scaricamento in corso...</p><div class="bar"><u id="u-b" style="width:0"></u></div>',buttons:[['ok','Nascondi']],init:f=>bar=f});
   try{await Api.call('update_install')}catch(e){Dlg.drop('upd');bar=null;say('Aggiornamento non riuscito',String(e))}}
  async function open(){const o=await Api.call('options').catch(()=>({auto_update:true}));
-  const r=await Dlg.open({title:'Opzioni',w:540,html:`<p><b>Sum Connex ${esc(info.version)}</b></p><label class="chk"><input type="checkbox" name="auto" ${o.auto_update?'checked':''}>Cerca una nuova versione all'avvio, una volta al giorno</label>
+  const r=await Dlg.open({title:'Opzioni',w:540,html:`<p><b>Sum Connex ${esc(info.version)}</b></p><label class="chk"><input type="checkbox" name="auto" ${o.auto_update?'checked':''}>Cerca una nuova versione all'avvio, una volta al giorno</label><label class="chk"><input type="checkbox" name="splash" ${store.get('splash',true)?'checked':''}>Mostra il logo all'avvio</label>
    <div class="f"><label for="o-k">Chiave GitHub</label><input id="o-k" name="key" type="password" autocomplete="off" placeholder="${o.token?'salvata: scrivi per cambiarla':'non serve se il repository è pubblico'}"></div>${o.token?'<label class="chk"><input type="checkbox" name="forget">Dimentica la chiave salvata</label>':''}
-   <p>La chiave serve solo finché il repository è privato: basta la lettura (Contents: Read-only) su sum-connex. Resta nel Gestore credenziali di Windows.</p>`,buttons:[['ok','Salva'],['check','Salva e cerca aggiornamenti'],['','Annulla']]});
-  if(!r)return;
+   <p>Lascia vuota la chiave: serve solo se il repository dovesse tornare privato.</p>`,buttons:[['ok','Salva'],['check','Salva e cerca aggiornamenti'],['','Annulla']]});
+  if(!r)return;store.set('splash',r.splash);
   try{await Api.call('set_options',{autoUpdate:r.auto,token:r.forget?'':r.key.trim()||null})}catch(e){return say('Opzioni',String(e))}
   if(r.v!=='check')return status('Opzioni salvate');
   status('Ricerca di una nuova versione...');

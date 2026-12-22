@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-view="rete">
+<div id="splash" aria-hidden="true"><div class="crt"><div class="vents"></div><div class="well"><div class="tube"><div class="beam">
+<svg viewBox="0 0 480 320"><path class="sig" pathLength="1" d="M130 20H350V72H326L318 50H198L262 110L198 170H318L326 148H350V200H130V176L196 110L130 44Z"/><circle class="dot" r="5"/><text class="name" x="243" y="264">SUM CONNEX</text><text class="tag" x="240" y="300">Tutti gli apparecchi di casa, un solo monitor</text></svg>
+</div><div class="glass"></div></div></div><div class="chin"><div class="leds"><span class="on">LINEA</span></div></div></div></div>
+<script src="splash.js"></script>
 <div class="win app">
   <header class="title" data-tauri-drag-region><button class="sys" id="w-close" title="Chiudi" aria-label="Chiudi"></button><h1 data-tauri-drag-region>Sum Connex</h1><span class="proto" id="proto" hidden>Dimostrazione: dati simulati</span><span class="wb" id="wb" hidden><button id="w-min" title="Riduci a icona" aria-label="Riduci a icona">▼</button><button id="w-max" title="Ingrandisci" aria-label="Ingrandisci">▲</button></span></header>
   <nav class="launch" aria-label="Sezioni">
@@ -34,11 +38,12 @@
         <div class="chin">
           <div class="badge"><i data-ic="logo"></i><span>Sum Connex</span></div>
           <div class="leds" aria-hidden="true"><span id="l-on">LINEA</span><span id="l-tx">TX</span><span id="l-rx">RX</span></div>
+          <div class="car"><span id="car-l">Carattere</span><button id="car" aria-labelledby="car-l car"></button></div>
           <div class="phos" role="group" aria-label="Fosfori">
             <button data-ph="verde">Verde</button><button data-ph="ambra">Ambra</button><button data-ph="bianco">Bianco</button><button data-ph="colore">Colore</button>
           </div>
           <label class="knob">Luminosità<input type="range" id="lum" min="60" max="130" value="100"></label>
-          <label class="knob">Righe<input type="range" id="scan" min="0" max="60" value="28"></label>
+          <label class="knob">Righe<input type="range" id="scan" min="0" max="60" value="16"></label>
           <label class="knob">Testo<input type="range" id="size" min="16" max="36" value="24"></label>
         </div>
       </div>

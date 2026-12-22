@@ -1,7 +1,10 @@
 // Terminale: una sessione per etichetta, tutte nello stesso monitor.
 const Term=(()=>{
  const PH={verde:['#4dff88','77,255,136'],ambra:['#ffb52e','255,170,40'],bianco:['#e6f0ff','205,222,255'],colore:['#d8e2dc','120,200,190']};
- const S=new Map();let cur=null,n=0,fontReady=Promise.all([document.fonts.load('24px VT323'),document.fonts.load('24px SumBox','─')]).catch(()=>{});
+ const S=new Map();let cur=null,n=0,fontReady=Promise.all(['24px VT323','24px F3270','400 24px Nitido','700 24px Nitido'].flatMap(f=>[document.fonts.load(f),document.fonts.load(f,'─')])).catch(()=>{});
+ // [famiglia, scala per avere la stessa altezza, spessore del grassetto]
+ const CAR={Nitido:['Nitido',.77,'700'],'3270':['F3270',.92,'400'],Pixel:['VT323',1,'400']};let car=CAR[store.get('font')]?store.get('font'):'Nitido';
+ const look=()=>({fontFamily:CAR[car][0]+', monospace',fontSize:Math.round(size*CAR[car][1]*2)/2,fontWeight:'400',fontWeightBold:CAR[car][2]});
  let deflt=store.get('ph','verde'),size=store.get('size',innerWidth<900?18:24);
  const led=(id,ms=90)=>{const e=$(id);e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),ms)};
  const ph=()=>S.get(cur)?.ph||deflt;
@@ -10,13 +13,13 @@ const Term=(()=>{
   // A fosfori un solo colore: i 256 colori diventano sfumature dello stesso
   if(p!=='colore'){const dim=`rgb(${g.split(',').map(x=>Math.round(x*.55))})`;for(const k of['red','green','yellow','blue','magenta','cyan','white','brightRed','brightGreen','brightYellow','brightBlue','brightMagenta','brightCyan','brightWhite'])t[k]=c;t.black='#000';t.brightBlack=dim;
    t.extendedAnsi=Array.from({length:240},(_,i)=>{const v=i<216?[Math.floor(i/36),Math.floor(i/6)%6,i%6].reduce((a,x,j)=>a+x/5*[.3,.55,.15][j],0):(i-216)/23;return`rgb(${g.split(',').map(x=>Math.round(x*(.45+.55*v)))})`})}
-  s.t.options.theme=t;s.t.options.minimumContrastRatio=p==='colore'?1:3}
+  s.t.options.theme=t;s.t.options.minimumContrastRatio=p==='colore'?1:7}
  function tapes(){$('#tapes').innerHTML=[...S].map(([i,s])=>`<span><button role="tab" data-t="${i}" aria-selected="${i===cur}">${esc(s.d.name||s.d.host)}</button><button class="x" data-x="${i}" aria-label="Chiudi ${esc(s.d.name||s.d.host)}" title="Chiudi">x</button></span>`).join('');
   $$('[data-t]').forEach(b=>b.onclick=()=>show(+b.dataset.t));$$('[data-x]').forEach(b=>b.onclick=()=>close(+b.dataset.x));$('#noterm').hidden=S.size>0;$('#noterm').style.display=S.size?'none':''}
  function show(i){cur=i;for(const[k,s]of S)s.el.classList.toggle('on',k===i);theme();tapes();const s=S.get(i);if(!s){$('#l-on').classList.remove('on');status('Nessuna sessione aperta','');return}
   $('#l-on').classList.toggle('on',s.state==='open');status(s.text,s.d.name||s.d.host);if(document.body.dataset.view==='terminale'){s.fit.fit();s.t.focus()}}
  async function open(d){await fontReady;const i=++n,el=document.createElement('div');$('#screens').append(el);
-  const t=new Terminal({fontFamily:'VT323, SumBox, monospace',fontSize:size,cursorBlink:!matchMedia('(prefers-reduced-motion:reduce)').matches,allowTransparency:true,scrollback:10000}),fit=new FitAddon.FitAddon();
+  const t=new Terminal({...look(),cursorBlink:!matchMedia('(prefers-reduced-motion:reduce)').matches,allowTransparency:true,scrollback:10000}),fit=new FitAddon.FitAddon();
   const s={d,t,fit,el,ph:d.phosphor||'',state:'',text:''};S.set(i,s);t.loadAddon(fit);t.open(el);cur=i;App.go('terminale');
   t.onData(k=>{if(s.state==='open'){led('#l-tx');Api.call('term_write',{sid:i,data:k}).catch(()=>{})}else if(k==='\r'&&s.state!=='wait')connect(i)});
   t.onResize(({cols,rows})=>{if(s.state==='open'||s.state==='wait')Api.call('term_resize',{sid:i,cols,rows})});
@@ -38,7 +41,9 @@ const Term=(()=>{
  $$('[data-ph]').forEach(b=>b.onclick=()=>{const s=S.get(cur),p=b.dataset.ph;if(s){s.ph=p;const d=dev(s.d.id);if(d){d.phosphor=p;Api.call('book_put',{device:d}).catch(fail)}}else{deflt=p;store.set('ph',p)}theme();s?.t.focus()});
  const knob=(id,k,f)=>{const e=$(id),v=store.get(k);if(v!=null)e.value=v;f(e.value);e.oninput=()=>{store.set(k,+e.value);f(e.value)}};
  knob('#lum','lum',v=>document.documentElement.style.setProperty('--lum',v/100));knob('#scan','scan',v=>document.documentElement.style.setProperty('--scan',v/100));
- $('#size').value=size;$('#size').oninput=e=>{size=+e.target.value;store.set('size',size);for(const s of S.values())s.t.options.fontSize=size;S.get(cur)?.fit.fit()};
+ const restyle=()=>{for(const s of S.values())s.t.options=look();S.get(cur)?.fit.fit()};
+ $('#size').value=size;$('#size').oninput=e=>{size=+e.target.value;store.set('size',size);restyle()};
+ $('#car').textContent=car;$('#car').onclick=()=>{const k=Object.keys(CAR);car=k[(k.indexOf(car)+1)%k.length];store.set('font',car);$('#car').textContent=car;restyle();S.get(cur)?.t.focus()};
  new ResizeObserver(()=>{if(document.body.dataset.view==='terminale')S.get(cur)?.fit.fit()}).observe($('#screens'));
  theme();tapes();
  return{open,show:()=>show(cur),onSession,onOut,onBanner:({sid,text})=>S.get(sid)?.t.write(text.split('\r\n').map(plain).join('\r\n')+'\r\n'),active:()=>[...S.values()].filter(s=>s.state==='open').length};
