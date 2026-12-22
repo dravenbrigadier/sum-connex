@@ -1,4 +1,7 @@
 target/
+gen/
 dist/
 node_modules/
 *.log
+*.exe
+*.dll

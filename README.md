@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/stato-in%20progettazione-c08000?style=for-the-badge&labelColor=00007b" alt="Stato: in progettazione">
+  <img src="https://img.shields.io/badge/versione-0.1.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.1.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="#schermate">Schermate</a> ·
-  <a href="#funzioni-previste">Funzioni</a> ·
+  <a href="#funzioni">Funzioni</a> ·
   <a href="#protocolli">Protocolli</a> ·
   <a href="#tappe">Tappe</a> ·
   <a href="docs/ANALISI.md">Analisi tecnica</a> ·
@@ -25,8 +25,8 @@
 
 ---
 
-> [!IMPORTANT]
-> **Il programma non è ancora utilizzabile.** Oggi il repository contiene il progetto e un prototipo dell'interfaccia con dati simulati, che non apre connessioni vere. Le funzioni descritte qui sotto sono quelle previste: le [tappe](#tappe) dicono che cosa è pronto.
+> [!NOTE]
+> **Versione 0.1.0, la prima che si collega davvero.** Funzionano terminale SSH, Telnet, seriale e TCP, i file con SFTP, lo schedario e una ricerca semplice in rete. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -63,7 +63,7 @@ Cifrature recenti, anche post-quantistiche, per ciò che è aggiornato. I protoc
 
 ## Schermate
 
-Immagini del prototipo: apparecchi, indirizzi e file sono inventati.
+Immagini della dimostrazione: apparecchi, indirizzi e file sono inventati.
 
 <table>
 <tr>
@@ -72,11 +72,14 @@ Immagini del prototipo: apparecchi, indirizzi e file sono inventati.
 </tr>
 <tr>
 <td><a href="docs/screenshots/01-rete.jpg"><img src="docs/screenshots/01-rete.jpg" alt="Apparecchi della rete"></a><p align="center"><sub><b>Rete</b> · apparecchi per gruppo e servizi trovati</sub></p></td>
-<td><a href="docs/screenshots/03-terminale-ambra.jpg"><img src="docs/screenshots/03-terminale-ambra.jpg" alt="Terminale a fosfori ambra"></a><p align="center"><sub><b>Terminale</b> · fosfori ambra, avviso su Telnet</sub></p></td>
+<td><a href="docs/screenshots/03-terminale-ambra.jpg"><img src="docs/screenshots/03-terminale-ambra.jpg" alt="Terminale a fosfori ambra"></a><p align="center"><sub><b>Terminale</b> · fosfori ambra, collegamento a uno switch</sub></p></td>
+</tr>
+<tr>
+<td colspan="2"><a href="docs/screenshots/05-apparecchio.jpg"><img src="docs/screenshots/05-apparecchio.jpg" alt="Nuovo apparecchio"></a><p align="center"><sub><b>Schedario</b> · la scheda di un nuovo apparecchio</sub></p></td>
 </tr>
 </table>
 
-Per provare il prototipo scarica il repository e apri `ui/index.html` nel browser.
+Aprendo `ui/index.html` nel browser parte una dimostrazione con dati simulati.
 
 ## Che cos'è
 
@@ -89,34 +92,40 @@ Il progetto prende come riferimento due programmi storici:
 
 Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice. Aggiunge la scoperta degli apparecchi, uno schedario unico e il passaggio immediato da terminale a file sulla stessa connessione.
 
-## Funzioni previste
+## Funzioni
 
 ### Terminale
-- Emulazione xterm a 256 colori e colori reali, UTF-8, mouse, ricerca nello storico.
-- Più sessioni aperte, registrazione su file, riconnessione automatica.
-- Inoltro di porte (locale, remoto, dinamico SOCKS), passaggio da un host intermedio, inoltro dell'agente e X11.
-- Porta seriale con velocità, bit, parità e controllo di flusso; invio di file con XMODEM, YMODEM e ZMODEM.
-- Monitor regolabile: fosfori, luminosità, righe, curvatura. Gli effetti si possono spegnere.
+- **SSH-2** con password, chiavi OpenSSH e PuTTY (`.ppk`), verifica in due passaggi.
+- Scambio di chiavi anche **post-quantistico** (ML-KEM e NTRU Prime) quando l'apparecchio lo supporta.
+- **Telnet**, **porta seriale** (velocità, bit, parità, stop, controllo di flusso) e **TCP diretto**.
+- Più sessioni insieme, 10.000 righe di storico, ricollegamento con Invio.
+- Emulazione xterm con 256 colori e colori reali; a fosfori diventano sfumature della stessa tinta.
+- Monitor regolabile: fosfori per ogni apparecchio, luminosità, righe, dimensione del testo.
 
 ### File
-- Due pannelli con comandi da tastiera (F3, F5, F6, F7, F8) e trascinamento.
-- Coda con più trasferimenti insieme, ripresa di quelli interrotti e verifica dell'impronta.
-- Confronto e sincronizzazione delle cartelle, con anteprima delle modifiche.
-- Modifica di un file remoto con salvataggio automatico, permessi, collegamenti simbolici, ricerca.
-- Copia da un apparecchio all'altro.
+- Due pannelli, ognuno su questo computer o su un apparecchio con SFTP. Si copia anche **da un apparecchio all'altro**.
+- Tasti come nei file manager classici: F2 rinomina, F3 vedi, F4 permessi, F5 copia, F6 sposta, F7 cartella, F8 elimina, F9 terminale. Funziona anche il trascinamento.
+- Coda con due trasferimenti insieme, annullamento, conferma prima di sostituire, date conservate.
+- Ogni file si scrive con un nome provvisorio e prende il posto del vecchio solo a copia completa.
+- In locale si elimina nel Cestino.
 
-### Rete
-- Scoperta con ARP, mDNS, SSDP/UPnP, WS-Discovery e NetBIOS, più il controllo delle porte note.
-- Scheda di ogni apparecchio con servizi, produttore, note e stato.
-- Accensione a distanza con Wake on LAN e apertura del pannello web.
-- La scansione parte solo su richiesta e resta nella rete locale.
+### Schedario e rete
+- Apparecchi divisi per gruppi, con icona, note e pannello web.
+- **Cerca in rete** prova le porte più comuni sulla rete privata indicata. Parte solo su richiesta.
+- Barra degli indirizzi: `ssh://utente@192.168.1.20`, `telnet://192.168.1.2`, `tcp://host:porta`, `COM3`.
 
-### Schedario e sicurezza
-- Un solo elenco di apparecchi con utente, chiavi, protocollo preferito e aspetto.
-- Password e chiavi protette dal Gestore credenziali di Windows, mai in chiaro nei file.
-- Controllo della chiave dell'host a ogni accesso, con blocco se cambia.
-- Importazione delle sessioni di PuTTY e WinSCP, delle chiavi `.ppk` e di `~/.ssh/config`.
+### Sicurezza
+- Password e frasi segrete nel **Gestore credenziali di Windows**, mai nei file.
+- Al primo collegamento mostra l'impronta dell'host; se poi cambia, **blocca** prima di inviare la password.
+- Le cifrature superate si abilitano **solo per il singolo apparecchio**.
+- I nomi di file ricevuti dai server vengono controllati prima di scriverli sul disco.
 - Nessuna telemetria e nessun account.
+
+### In arrivo
+- Altri protocolli per i file, ripresa dei trasferimenti, sincronizzazione delle cartelle, modifica remota.
+- Inoltro di porte, host intermedi, agente delle chiavi, registrazione su file.
+- Importazione delle sessioni di PuTTY e WinSCP.
+- Riconoscimento degli apparecchi e Wake on LAN.
 
 ## Protocolli
 
@@ -136,31 +145,66 @@ Sum Connex si collega agli apparecchi che offrono almeno un servizio di rete o u
 ## Tappe
 
 - [x] **0. Progetto**: studio di PuTTY e WinSCP, scelte tecniche, prototipo dell'interfaccia
-- [ ] **1. Base**: terminale SSH, Telnet, seriale e TCP; file con SFTP; schedario e credenziali
+- [x] **1. Base**: terminale SSH, Telnet, seriale e TCP; file con SFTP; schedario e credenziali
 - [ ] **2. File**: altri protocolli, coda, sincronizzazione, modifica remota
 - [ ] **3. Rete**: scoperta degli apparecchi, riconoscimento dei servizi, Wake on LAN
 - [ ] **4. D'epoca**: protocolli storici e trasferimenti su seriale
 - [ ] **5. Schermo remoto e accesso da fuori**: VNC, RDP, host intermedi, VPN già presenti sul PC
 - [ ] **6. Prima versione**: installer, aggiornamento dalle Release, interfaccia in inglese
 
+## Uso
+
+Servono Windows 10 o 11 a 64 bit e WebView2, già presente nel sistema. `SumConnex.exe` va tenuto nella stessa cartella di `WebView2Loader.dll`, se presente.
+
+Schedario e chiavi degli host stanno in `%APPDATA%\Sum Connex`.
+
+## Compilare dai sorgenti
+
+Requisiti: [Rust](https://rustup.rs) stable.
+
+```powershell
+git clone https://github.com/dravenbrigadier/sum-connex.git
+cd sum-connex
+cargo build --release
+```
+
+`build.bat` compila e copia il programma nella cartella del progetto.
+
+### Collaudo
+Le prove usano server veri: OpenSSH (recente, solo chiavi e con cifrature superate), telnetd, una porta seriale virtuale. Su Ubuntu, come root:
+
+```bash
+SUM_TEST=/tmp/sum-test tests/server.sh
+SUM_TEST=/tmp/sum-test cargo test
+```
+
 ## Struttura del progetto
 
 ```
-ui/                 interfaccia (HTML, CSS e JavaScript senza framework)
-  app.js            sezioni Rete, Terminale e File
-  demo.js           dati simulati del prototipo
-  icons.js          icone originali a 32x32
-  vendor/, fonts/   xterm.js e caratteri, con le loro licenze
-docs/ANALISI.md     studio di PuTTY e WinSCP, architettura e rischi
+src/main.rs           comandi Tauri (ponte tra interfaccia e motore)
+src/engine/
+  session.rs          sessioni del terminale, Telnet e TCP, freno per le uscite enormi
+  ssh.rs              connessione, chiave dell'host, accesso
+  telnet.rs           negoziazione Telnet
+  serial.rs           porta seriale
+  files.rs            file locali e SFTP con le stesse operazioni
+  transfer.rs         coda dei trasferimenti
+  book.rs, secrets.rs schedario e credenziali
+  scan.rs             ricerca in rete
+ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
+  demo.js             motore simulato per la dimostrazione nel browser
+tests/                collaudo con server veri
+tools/cornici.py      genera i caratteri per linee e blocchi
+docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 ```
-
-Il motore in Rust arriverà con la tappa 1.
 
 ## Riconoscimenti
 
 Grazie a Simon Tatham e agli autori di [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), e a Martin Přikryl e agli autori di [WinSCP](https://winscp.net), che sono il punto di riferimento del progetto. Sum Connex è indipendente e non è affiliato a nessuno dei due.
 
-Il prototipo usa [xterm.js](https://xtermjs.org) (MIT) e i caratteri [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL).
+Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [xterm.js](https://xtermjs.org) e i caratteri [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL).
+
+Le versioni sono descritte in [CHANGELOG.md](CHANGELOG.md).
 
 ## Licenza
 

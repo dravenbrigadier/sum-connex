@@ -41,11 +41,11 @@ motore Rust
   sessione   ── ssh · telnet · seriale · tcp · ...
   archivio   ── sftp · ftp · smb · webdav · s3 · locale
   rete       ── scoperta · riconoscimento · wake on lan
-  schedario  ── SQLite + Gestore credenziali di Windows
+  schedario  ── file JSON + Gestore credenziali di Windows
   coda       ── trasferimenti, ripresa, verifica
 ```
 
-Due interfacce tengono insieme tutto: `Sessione` (flusso di byte con ridimensionamento) e `Archivio` (elenco, lettura, scrittura, permessi). Un protocollo nuovo implementa una delle due e compare nell'interfaccia.
+Due contratti tengono insieme tutto: `session` (flusso di byte con ridimensionamento) e `files::Fs` (elenco, lettura, scrittura, permessi). Un protocollo nuovo si aggiunge a uno dei due. Terminale e file dello stesso apparecchio condividono la connessione SSH.
 
 ## Librerie candidate
 

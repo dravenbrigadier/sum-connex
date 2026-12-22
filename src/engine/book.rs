@@ -1,0 +1,120 @@
+//! Schedario degli apparecchi e chiavi degli host, in due file JSON leggibili.
+use super::Res;
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Device {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    pub icon: String,
+    /// ssh, telnet, tcp, serial oppure web (solo pannello)
+    pub proto: String,
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    pub key_path: String,
+    /// Cifrature superate, solo per questo apparecchio
+    pub legacy: bool,
+    pub web: String,
+    pub notes: String,
+    pub baud: u32,
+    pub bits: u8,
+    pub parity: String,
+    pub stop: u8,
+    pub flow: String,
+    pub phosphor: String,
+}
+
+impl Device {
+    pub fn port_or(&self, default: u16) -> u16 {
+        if self.port == 0 { default } else { self.port }
+    }
+    pub fn label(&self) -> &str {
+        if self.name.is_empty() { &self.host } else { &self.name }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct HostKey {
+    pub algo: String,
+    pub fingerprint: String,
+}
+
+pub struct Book {
+    dir: PathBuf,
+    devices: Mutex<Vec<Device>>,
+    keys: Mutex<BTreeMap<String, HostKey>>,
+}
+
+fn load<T: DeserializeOwned + Default>(p: &Path) -> Res<T> {
+    match std::fs::read(p) {
+        Ok(b) => serde_json::from_slice(&b).map_err(|e| {
+            format!("Il file {} è danneggiato ({e}). Correggilo o spostalo, poi riapri il programma.", p.display())
+        }),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(T::default()),
+        Err(e) => Err(format!("Impossibile leggere {}: {e}", p.display())),
+    }
+}
+
+fn save<T: Serialize>(p: &Path, v: &T) -> Res<()> {
+    let tmp = p.with_extension("tmp");
+    std::fs::write(&tmp, serde_json::to_vec_pretty(v).map_err(|e| e.to_string())?)
+        .and_then(|_| std::fs::rename(&tmp, p))
+        .map_err(|e| format!("Impossibile salvare {}: {e}", p.display()))
+}
+
+impl Book {
+    pub fn open(dir: PathBuf) -> Res<Self> {
+        std::fs::create_dir_all(&dir).map_err(|e| format!("Impossibile creare {}: {e}", dir.display()))?;
+        Ok(Book {
+            devices: Mutex::new(load(&dir.join("schedario.json"))?),
+            keys: Mutex::new(load(&dir.join("chiavi-host.json"))?),
+            dir,
+        })
+    }
+
+    pub fn devices(&self) -> Vec<Device> {
+        self.devices.lock().unwrap().clone()
+    }
+
+    pub fn put(&self, d: Device) -> Res<()> {
+        let mut g = self.devices.lock().unwrap();
+        let mut v = g.clone();
+        match v.iter_mut().find(|x| x.id == d.id) {
+            Some(x) => *x = d,
+            None => v.push(d),
+        }
+        save(&self.dir.join("schedario.json"), &v)?;
+        *g = v;
+        Ok(())
+    }
+
+    pub fn delete(&self, id: &str) -> Res<()> {
+        let mut g = self.devices.lock().unwrap();
+        let v: Vec<_> = g.iter().filter(|d| d.id != id).cloned().collect();
+        save(&self.dir.join("schedario.json"), &v)?;
+        *g = v;
+        Ok(())
+    }
+
+    pub fn host_key(&self, addr: &str) -> Option<HostKey> {
+        self.keys.lock().unwrap().get(addr).cloned()
+    }
+
+    pub fn set_host_key(&self, addr: &str, k: Option<HostKey>) -> Res<()> {
+        let mut g = self.keys.lock().unwrap();
+        let mut v = g.clone();
+        match k {
+            Some(k) => v.insert(addr.into(), k),
+            None => v.remove(addr),
+        };
+        save(&self.dir.join("chiavi-host.json"), &v)?;
+        *g = v;
+        Ok(())
+    }
+}

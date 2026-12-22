@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-design%20stage-c08000?style=for-the-badge&labelColor=00007b" alt="Status: design stage">
+  <img src="https://img.shields.io/badge/version-0.1.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.1.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="#screenshots">Screenshots</a> ·
-  <a href="#planned-features">Features</a> ·
+  <a href="#features">Features</a> ·
   <a href="#protocols">Protocols</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="docs/ANALISI.md">Technical analysis (Italian)</a> ·
@@ -25,8 +25,8 @@
 
 ---
 
-> [!IMPORTANT]
-> **The program is not usable yet.** The repository currently holds the design and an interface prototype with simulated data, which opens no real connections. The features below are planned: see the [roadmap](#roadmap) for what is done.
+> [!NOTE]
+> **Version 0.1.0, the first that really connects.** SSH, Telnet, serial and TCP terminals, SFTP files, the address book and a simple network search work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 
@@ -37,7 +37,7 @@
 
 ## Screenshots
 
-Prototype images, in Italian: devices, addresses and files are made up.
+Demo images, in Italian: devices, addresses and files are made up.
 
 <table>
 <tr>
@@ -50,18 +50,19 @@ Prototype images, in Italian: devices, addresses and files are made up.
 </tr>
 </table>
 
-To try the prototype, download the repository and open `ui/index.html` in a browser.
+Opening `ui/index.html` in a browser starts a demo with simulated data.
 
 ## What it is
 
 Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/)** for the terminal and **[WinSCP](https://github.com/winscp/winscp)** for files. It is written from scratch in **Rust + Tauri** and contains none of their code. It adds device discovery, a single address book, and switching from terminal to files on the same connection.
 
-## Planned features
+## Features
 
-- **Terminal**: xterm emulation with 256 and true colour, UTF-8, multiple sessions, logging, port forwarding, jump hosts, agent and X11 forwarding, serial ports with XMODEM/YMODEM/ZMODEM, adjustable monitor effects that can be turned off.
-- **Files**: keyboard commands, parallel queue, resume, checksum verification, folder comparison and synchronisation with preview, remote editing, permissions, device-to-device copy.
-- **Network**: discovery through ARP, mDNS, SSDP/UPnP, WS-Discovery and NetBIOS, a card for each device, Wake on LAN, web panel shortcut. Scans start only on request and stay in the local network.
-- **Address book and security**: secrets kept in Windows Credential Manager, host key checks, import of PuTTY and WinSCP sessions, `.ppk` keys and `~/.ssh/config`. No telemetry, no account.
+- **Terminal**: SSH-2 (password, OpenSSH and `.ppk` keys, two-step verification, post-quantum key exchange), Telnet, serial port and raw TCP; several sessions, 10,000 lines of scrollback, adjustable phosphor monitor.
+- **Files**: two panes, each on this computer or on an SFTP device, device-to-device copy, two transfers at a time, function keys and drag and drop. A file replaces the old one only once fully copied.
+- **Address book and network**: grouped devices, web panel shortcut, port search on a private network, only on request.
+- **Security**: secrets in Windows Credential Manager, connection blocked if a host key changes, outdated ciphers enabled one device at a time, no telemetry, no account.
+- **Coming next**: more file protocols, resume, folder synchronisation, remote editing, port forwarding, jump hosts, PuTTY and WinSCP import, Wake on LAN.
 
 ## Protocols
 
@@ -80,16 +81,20 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 ## Roadmap
 
 - [x] **0. Design**: study of PuTTY and WinSCP, technical choices, interface prototype
-- [ ] **1. Core**: SSH, Telnet, serial and TCP terminal; SFTP files; address book and credentials
+- [x] **1. Core**: SSH, Telnet, serial and TCP terminal; SFTP files; address book and credentials
 - [ ] **2. Files**: more protocols, queue, synchronisation, remote editing
 - [ ] **3. Network**: device discovery, service recognition, Wake on LAN
 - [ ] **4. Vintage**: historical protocols and serial transfers
 - [ ] **5. Remote screen and outside access**: VNC, RDP, jump hosts, VPNs already on the PC
 - [ ] **6. First release**: installer, updates from Releases, English interface
 
+## Building
+
+With [Rust](https://rustup.rs) stable on Windows 10 or 11: `cargo build --release`, or run `build.bat`.
+
 ## Credits
 
-Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. The prototype uses [xterm.js](https://xtermjs.org) (MIT) and the VT323, Silkscreen and Arimo fonts (OFL).
+Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. It uses [xterm.js](https://xtermjs.org) (MIT) and the VT323, Silkscreen and Arimo fonts (OFL).
 
 ## License
 

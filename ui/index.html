@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <title>Sum Connex</title>
-<meta name="claude:search" content="Prototipo dell'interfaccia di Sum Connex, client per collegarsi agli apparecchi di casa: rete a icone, terminale dentro un monitor a fosfori, file manager a due pannelli in stile primi Windows. Simile a PuTTY e WinSCP. I dati sono simulati.">
+<meta name="claude:search" content="Dimostrazione di Sum Connex, client per collegarsi agli apparecchi di casa: schedario a icone, terminale dentro un monitor a fosfori, file manager a due pannelli in stile primi Windows. Simile a PuTTY e WinSCP. Nel browser i dati sono simulati.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="vendor/xterm.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-view="rete">
 <div class="win app">
-  <header class="title"><span class="sys" aria-hidden="true"></span><h1>Sum Connex</h1><span class="proto">Prototipo: dati simulati</span></header>
+  <header class="title" data-tauri-drag-region><button class="sys" id="w-close" title="Chiudi" aria-label="Chiudi"></button><h1 data-tauri-drag-region>Sum Connex</h1><span class="proto" id="proto" hidden>Dimostrazione: dati simulati</span><span class="wb" id="wb" hidden><button id="w-min" title="Riduci a icona" aria-label="Riduci a icona">▼</button><button id="w-max" title="Ingrandisci" aria-label="Ingrandisci">▲</button></span></header>
   <nav class="launch" aria-label="Sezioni">
     <button data-go="rete"><i data-ic="net"></i>Rete</button>
     <button data-go="terminale"><i data-ic="term"></i>Terminale</button>
     <button data-go="file"><i data-ic="cab"></i>File</button>
-    <form id="quick"><label for="addr">Collegati a</label><input id="addr" value="ssh://admin@192.168.1.20" spellcheck="false" autocomplete="off"><button>Vai</button></form>
+    <form id="quick"><label for="addr">Collegati a</label><input id="addr" placeholder="ssh://utente@192.168.1.20" spellcheck="false" autocomplete="off"><button>Vai</button></form>
   </nav>
 
   <main>
     <section id="rete" class="desk">
       <div id="groups"></div>
-      <aside class="win card" id="card" aria-live="polite"></aside>
+      <div class="side"><div class="acts2"><button id="b-new">Nuovo apparecchio</button><button id="b-scan">Cerca in rete</button></div><aside class="win card" id="card" hidden></aside></div>
     </section>
 
     <section id="terminale">
       <div id="tapes" role="tablist" aria-label="Sessioni"></div>
       <div class="crt">
         <div class="vents" aria-hidden="true"></div>
-        <div class="well"><div class="tube"><div id="xterm"></div><div class="glass" aria-hidden="true"></div></div></div>
+        <div class="well"><div class="tube"><div id="screens"></div><p id="noterm">Nessuna sessione aperta.<br>Scegli un apparecchio nella sezione Rete, oppure scrivi un indirizzo in alto.</p><div class="glass" aria-hidden="true"></div></div></div>
         <div class="chin">
           <div class="badge"><i data-ic="logo"></i><span>Sum Connex</span></div>
           <div class="leds" aria-hidden="true"><span id="l-on">LINEA</span><span id="l-tx">TX</span><span id="l-rx">RX</span></div>
@@ -37,22 +37,29 @@
           </div>
           <label class="knob">Luminosità<input type="range" id="lum" min="60" max="130" value="100"></label>
           <label class="knob">Righe<input type="range" id="scan" min="0" max="60" value="28"></label>
+          <label class="knob">Testo<input type="range" id="size" min="16" max="36" value="24"></label>
         </div>
       </div>
     </section>
 
     <section id="file" class="desk">
       <div class="panes"><div class="win pane" id="p0"></div><div class="win pane" id="p1"></div></div>
-      <div class="win queue"><header class="title"><h2>Trasferimenti</h2></header><div id="jobs"></div></div>
+      <div class="win queue"><header class="title"><h2>Trasferimenti</h2></header><div id="jobs"><p class="none">Nessun trasferimento. Scegli i file e premi F5 per copiarli nell'altro pannello.</p></div></div>
       <div class="fkeys" id="fkeys"></div>
     </section>
   </main>
-  <footer class="status"><span id="st1"></span><span id="st2"></span><span id="clock"></span></footer>
+  <footer class="status"><span id="st1" role="status"></span><span id="st2"></span><span id="clock"></span></footer>
 </div>
+<dialog id="dlg"></dialog>
 <script src="vendor/xterm.js"></script>
 <script src="vendor/addon-fit.js"></script>
 <script src="icons.js"></script>
 <script src="demo.js"></script>
+<script src="backend.js"></script>
+<script src="dialogs.js"></script>
+<script src="rete.js"></script>
+<script src="terminale.js"></script>
+<script src="file.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
