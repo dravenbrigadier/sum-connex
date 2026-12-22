@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Sum Connex</title>
+<meta name="claude:search" content="Prototipo dell'interfaccia di Sum Connex, client per collegarsi agli apparecchi di casa: rete a icone, terminale dentro un monitor a fosfori, file manager a due pannelli in stile primi Windows. Simile a PuTTY e WinSCP. I dati sono simulati.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="rete">
+<div class="win app">
+  <header class="title"><span class="sys" aria-hidden="true"></span><h1>Sum Connex</h1><span class="proto">Prototipo: dati simulati</span></header>
+  <nav class="launch" aria-label="Sezioni">
+    <button data-go="rete"><i data-ic="net"></i>Rete</button>
+    <button data-go="terminale"><i data-ic="term"></i>Terminale</button>
+    <button data-go="file"><i data-ic="cab"></i>File</button>
+    <form id="quick"><label for="addr">Collegati a</label><input id="addr" value="ssh://admin@192.168.1.20" spellcheck="false" autocomplete="off"><button>Vai</button></form>
+  </nav>
+
+  <main>
+    <section id="rete" class="desk">
+      <div id="groups"></div>
+      <aside class="win card" id="card" aria-live="polite"></aside>
+    </section>
+
+    <section id="terminale">
+      <div id="tapes" role="tablist" aria-label="Sessioni"></div>
+      <div class="crt">
+        <div class="vents" aria-hidden="true"></div>
+        <div class="well"><div class="tube"><div id="xterm"></div><div class="glass" aria-hidden="true"></div></div></div>
+        <div class="chin">
+          <div class="badge"><i data-ic="logo"></i><span>Sum Connex</span></div>
+          <div class="leds" aria-hidden="true"><span id="l-on">LINEA</span><span id="l-tx">TX</span><span id="l-rx">RX</span></div>
+          <div class="phos" role="group" aria-label="Fosfori">
+            <button data-ph="verde">Verde</button><button data-ph="ambra">Ambra</button><button data-ph="bianco">Bianco</button><button data-ph="colore">Colore</button>
+          </div>
+          <label class="knob">Luminosità<input type="range" id="lum" min="60" max="130" value="100"></label>
+          <label class="knob">Righe<input type="range" id="scan" min="0" max="60" value="28"></label>
+        </div>
+      </div>
+    </section>
+
+    <section id="file" class="desk">
+      <div class="panes"><div class="win pane" id="p0"></div><div class="win pane" id="p1"></div></div>
+      <div class="win queue"><header class="title"><h2>Trasferimenti</h2></header><div id="jobs"></div></div>
+      <div class="fkeys" id="fkeys"></div>
+    </section>
+  </main>
+  <footer class="status"><span id="st1"></span><span id="st2"></span><span id="clock"></span></footer>
+</div>
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script src="icons.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
