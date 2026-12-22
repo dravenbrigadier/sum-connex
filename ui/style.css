@@ -167,3 +167,8 @@ dialog::backdrop{background:#0008}
 #jobs{height:96px}.none{margin:6px 0;color:#444}
 .job{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 170px 74px}.job button{padding:3px 6px;font-size:13px}
 .job .bad{color:#a00000}
+
+/* aggiornamenti */
+#b-upd{background:#ffff9c}#b-upd[hidden]{display:none}
+.dlgw .notes{height:auto;max-height:34vh;font:400 14px/1.4 Arimo,Arial,sans-serif}
+.dlgw .bar{height:22px}

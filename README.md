@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.1.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.1.0">
+  <img src="https://img.shields.io/badge/versione-0.2.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.2.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -15,6 +15,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/dravenbrigadier/sum-connex/releases/latest"><b>⬇ Scarica l'ultima versione</b></a> ·
   <a href="#schermate">Schermate</a> ·
   <a href="#funzioni">Funzioni</a> ·
   <a href="#protocolli">Protocolli</a> ·
@@ -26,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.1.0, la prima che si collega davvero.** Funzionano terminale SSH, Telnet, seriale e TCP, i file con SFTP, lo schedario e una ricerca semplice in rete. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.2.0.** Funzionano terminale SSH, Telnet, seriale e TCP, i file con SFTP, lo schedario e una ricerca semplice in rete. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -150,13 +151,23 @@ Sum Connex si collega agli apparecchi che offrono almeno un servizio di rete o u
 - [ ] **3. Rete**: scoperta degli apparecchi, riconoscimento dei servizi, Wake on LAN
 - [ ] **4. D'epoca**: protocolli storici e trasferimenti su seriale
 - [ ] **5. Schermo remoto e accesso da fuori**: VNC, RDP, host intermedi, VPN già presenti sul PC
-- [ ] **6. Prima versione**: installer, aggiornamento dalle Release, interfaccia in inglese
+- [ ] **6. Versione 1.0**: interfaccia in inglese (installer e aggiornamento sono già pronti)
 
-## Uso
+## Installazione
 
-Servono Windows 10 o 11 a 64 bit e WebView2, già presente nel sistema. `SumConnex.exe` va tenuto nella stessa cartella di `WebView2Loader.dll`, se presente.
+Scarica `SumConnex-Setup-<versione>.exe` dalle [Release](https://github.com/dravenbrigadier/sum-connex/releases/latest) ed eseguilo. Servono Windows 10 o 11 a 64 bit; non servono i permessi di amministratore.
 
-Schedario e chiavi degli host stanno in `%APPDATA%\Sum Connex`.
+- Il programma va in `%LOCALAPPDATA%\Programs\Sum Connex`.
+- Schedario, chiavi degli host e opzioni stanno in `%APPDATA%\Sum Connex`, le password nel Gestore credenziali.
+- Si disinstalla da *Impostazioni › App installate*. I dati restano, a meno che tu scelga di cancellarli.
+
+> L'installer non ha una firma digitale: al primo avvio Windows può mostrare "PC protetto da Windows". Si prosegue con *Ulteriori informazioni › Esegui comunque*.
+
+## Aggiornamenti
+
+All'avvio, al massimo una volta al giorno, Sum Connex guarda se nelle Release c'è una versione più recente e in quel caso mostra un pulsante giallo in alto. Con un clic scarica l'installer, ne controlla l'impronta SHA-256, si chiude, si aggiorna e si riapre. Il controllo si può spegnere, o fare a mano, da **Opzioni**.
+
+Finché il repository è privato serve una chiave di accesso GitHub (*fine-grained token*) limitata a `sum-connex` con *Contents: Read-only*, da incollare in Opzioni.
 
 ## Compilare dai sorgenti
 
@@ -168,7 +179,13 @@ cd sum-connex
 cargo build --release
 ```
 
-`build.bat` compila e copia il programma nella cartella del progetto.
+- `build.bat` compila e copia il programma nella cartella del progetto.
+- `build_setup.bat` compila e crea l'installer con [NSIS](https://nsis.sourceforge.io) (`winget install NSIS.NSIS`).
+
+### Pubblicare una nuova versione
+1. Aumenta la versione in `Cargo.toml` e `tauri.conf.json`, e aggiungi le novità in `CHANGELOG.md`.
+2. Crea l'installer: `SumConnex-Setup-<versione>.exe`.
+3. Su GitHub crea una Release con tag `v<versione>` e allega l'installer senza cambiargli nome. I programmi già installati la trovano da soli.
 
 ### Collaudo
 Le prove usano server veri: OpenSSH (recente, solo chiavi e con cifrature superate), telnetd, una porta seriale virtuale. Su Ubuntu, come root:
@@ -191,8 +208,10 @@ src/engine/
   transfer.rs         coda dei trasferimenti
   book.rs, secrets.rs schedario e credenziali
   scan.rs             ricerca in rete
+  update.rs           aggiornamento dalle Release di GitHub
 ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
   demo.js             motore simulato per la dimostrazione nel browser
+installer/            script e immagini dell'installer (NSIS)
 tests/                collaudo con server veri
 tools/cornici.py      genera i caratteri per linee e blocchi
 docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi

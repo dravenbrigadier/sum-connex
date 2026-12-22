@@ -18,7 +18,7 @@ $('#quick').onsubmit=async e=>{e.preventDefault();const v=$('#addr').value.trim(
  if(s==='sftp'||s==='scp'){if(same)return Files.openDevice(same.id);return status('Per aprire i file aggiungi prima l\'apparecchio allo schedario.')}
  Term.open(same||{...Rete.blank(),id:`tmp:${m[2]||''}@${host}:${port}`,proto:P,host,port,user:m[2]||''})};
 
-const ON={out:x=>Term.onOut(x),session:x=>Term.onSession(x),banner:x=>Term.onBanner(x),ask:onAsk,'ask-end':x=>Dlg.drop(x.id),notice:x=>status(x.text),job:x=>Files.onJob(x),found:x=>Rete.onFound(x),scan:x=>Rete.onScan(x)};
+const ON={out:x=>Term.onOut(x),session:x=>Term.onSession(x),banner:x=>Term.onBanner(x),ask:onAsk,'ask-end':x=>Dlg.drop(x.id),notice:x=>status(x.text),job:x=>Files.onJob(x),found:x=>Rete.onFound(x),scan:x=>Rete.onScan(x),update:x=>Opt.onProgress(x)};
 if(Api.win){$('#wb').hidden=false;$('#w-min').onclick=()=>Api.win.minimize();$('#w-max').onclick=()=>Api.win.toggleMaximize();
  $('#w-close').onclick=async()=>{const n=Term.active();if(!n||await sure('Esci',`${n===1?'C\'è una sessione aperta':'Ci sono '+n+' sessioni aperte'}. Chiudere Sum Connex?`,'Esci','Resta'))Api.win.close()};
  // Niente menu e ricarica del browser dentro il programma
@@ -26,4 +26,4 @@ if(Api.win){$('#wb').hidden=false;$('#w-min').onclick=()=>Api.win.minimize();$('
  addEventListener('keydown',e=>{if(e.key==='F5'||(e.ctrlKey&&/^[rp]$/i.test(e.key)&&!e.target.closest('.xterm')))e.preventDefault()})}
 else $('#proto').hidden=false;
 const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,5000);
-(async()=>{try{await Api.listen((e,x)=>ON[e](x));info=await Api.call('init');devices=info.devices;Rete.draw();const h=location.hash.slice(1);App.go(['rete','terminale','file'].includes(h)?h:'rete')}catch(e){fail(e)}})();
+(async()=>{try{await Api.listen((e,x)=>ON[e](x));info=await Api.call('init');devices=info.devices;Rete.draw();const h=location.hash.slice(1);App.go(['rete','terminale','file'].includes(h)?h:'rete');if(info.updated)status('Sum Connex è stato aggiornato alla versione '+info.version);Opt.auto()}catch(e){fail(e)}})();

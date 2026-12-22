@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.2.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.2.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -26,7 +26,7 @@
 ---
 
 > [!NOTE]
-> **Version 0.1.0, the first that really connects.** SSH, Telnet, serial and TCP terminals, SFTP files, the address book and a simple network search work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
+> **Version 0.2.0.** SSH, Telnet, serial and TCP terminals, SFTP files, the address book and a simple network search work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 
@@ -86,7 +86,11 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 - [ ] **3. Network**: device discovery, service recognition, Wake on LAN
 - [ ] **4. Vintage**: historical protocols and serial transfers
 - [ ] **5. Remote screen and outside access**: VNC, RDP, jump hosts, VPNs already on the PC
-- [ ] **6. First release**: installer, updates from Releases, English interface
+- [ ] **6. Version 1.0**: English interface (installer and updates are ready)
+
+## Installing and updating
+
+Download `SumConnex-Setup-<version>.exe` from [Releases](https://github.com/dravenbrigadier/sum-connex/releases/latest). Windows 10 or 11, 64-bit, no administrator rights. The installer is not code-signed, so Windows may show a SmartScreen notice. The program then checks Releases once a day, verifies the SHA-256 digest and updates itself; you can turn this off in *Opzioni*.
 
 ## Building
 

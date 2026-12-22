@@ -1,0 +1,22 @@
+// Opzioni e aggiornamento del programma.
+const Opt=(()=>{
+ let bar=null;
+ const mark=u=>{const b=$('#b-upd');b.hidden=!u;if(u){b.textContent='Aggiorna alla '+u.version;b.onclick=()=>offer(u)}};
+ async function offer(u){const n=Term.active();
+  const r=await Dlg.open({title:'Nuova versione',w:560,html:`<p><b>Sum Connex ${esc(u.version)}</b>, ${esc(u.date.split('-').reverse().join('/'))}, ${bytes(u.size)}\nHai la ${esc(info.version)}.</p>${u.notes?`<pre class="notes" tabindex="0">${esc(u.notes)}</pre>`:''}<p>Il programma si chiude, si aggiorna e si riapre da solo. Schedario, password e opzioni restano.${n?`\n${n===1?'La sessione aperta verrà chiusa.':`Le ${n} sessioni aperte verranno chiuse.`}`:''}</p>`,buttons:[['ok','Aggiorna ora'],['','Più tardi']]});
+  if(!r)return;
+  Dlg.open({id:'upd',title:'Aggiornamento',html:'<p id="u-t">Scaricamento in corso...</p><div class="bar"><u id="u-b" style="width:0"></u></div>',buttons:[['ok','Nascondi']],init:f=>bar=f});
+  try{await Api.call('update_install')}catch(e){Dlg.drop('upd');bar=null;say('Aggiornamento non riuscito',String(e))}}
+ async function open(){const o=await Api.call('options').catch(()=>({auto_update:true}));
+  const r=await Dlg.open({title:'Opzioni',w:540,html:`<p><b>Sum Connex ${esc(info.version)}</b></p><label class="chk"><input type="checkbox" name="auto" ${o.auto_update?'checked':''}>Cerca una nuova versione all'avvio, una volta al giorno</label>
+   <div class="f"><label for="o-k">Chiave GitHub</label><input id="o-k" name="key" type="password" autocomplete="off" placeholder="${o.token?'salvata: scrivi per cambiarla':'non serve se il repository è pubblico'}"></div>${o.token?'<label class="chk"><input type="checkbox" name="forget">Dimentica la chiave salvata</label>':''}
+   <p>La chiave serve solo finché il repository è privato: basta la lettura (Contents: Read-only) su sum-connex. Resta nel Gestore credenziali di Windows.</p>`,buttons:[['ok','Salva'],['check','Salva e cerca aggiornamenti'],['','Annulla']]});
+  if(!r)return;
+  try{await Api.call('set_options',{autoUpdate:r.auto,token:r.forget?'':r.key.trim()||null})}catch(e){return say('Opzioni',String(e))}
+  if(r.v!=='check')return status('Opzioni salvate');
+  status('Ricerca di una nuova versione...');
+  try{const u=await Api.call('update_check',{auto:false});mark(u);if(u)return offer(u);status('Il programma è aggiornato');say('Aggiornamenti',`La versione ${info.version} è la più recente.`)}catch(e){status('Controllo non riuscito');say('Aggiornamenti',String(e))}}
+ $('#b-opt').onclick=open;
+ return{auto:()=>Api.call('update_check',{auto:true}).then(mark,()=>{}),
+  onProgress:({done,total})=>{const b=bar?.querySelector('#u-b');if(b){b.style.width=Math.min(100,done/total*100)+'%';bar.querySelector('#u-t').textContent=done>=total?'Verifica e avvio dell\'installer...':`Scaricamento: ${bytes(done)} di ${bytes(total)}`}}};
+})();

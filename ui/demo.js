@@ -62,6 +62,9 @@ const cmd={
  copy:({from,dir,names,to,to_dir,toDir,dest,mv})=>{const id=job++,A=fsOf(from),B=fsOf(to),a=abs(from,dir),b=abs(to,toDir),L=A[a].filter(x=>names.includes(name(x))),total=L.reduce((s,x)=>s+(parse(x).size||0),0)||1;
   setTimeout(async()=>{on('job',{id,title:names[0],dest,state:'wait'});for(let k=0;k<20;k++){await wait(70);on('job',{id,state:'run',done:total*k/20,total,speed:48e6})}
    for(const x of L){if(!B[b].some(y=>name(y)===name(x)))B[b].push(x);if(x.endsWith('/'))B[b+x]??=[...(A[a+x]||[])]}if(mv)A[a]=A[a].filter(x=>!L.includes(x));on('job',{id,state:'done',text:'Fatto',done:total,total})});return id},
+ options:()=>({auto_update:true,token:false}),
+ update_check:({auto})=>auto?null:{version:'9.9.9',notes:'- Novità simulata, solo per vedere la finestra.',date:'2026-12-22',size:5e6},
+ update_install:async()=>{for(let i=1;i<=20;i++){await wait(60);on('update',{done:i*25e4,total:5e6})}throw'Nella dimostrazione non si installa niente.'},
  scan_net:async()=>{for(let i=1;i<=10;i++){await wait(110);on('scan',{done:i*25,total:254});if(i===4)on('found',{host:'192.168.1.31',ports:[445,3389]});if(i===8)on('found',{host:'192.168.1.80',ports:[80,8080]})}return 2}
 };
 return{demo:true,call:async(c,a={})=>cmd[c]?structuredClone(await cmd[c](a)??null):null,listen:f=>{on=f},pickFile:async()=>'C:\\Casa\\chiave.ppk'};

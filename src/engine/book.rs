@@ -45,8 +45,24 @@ pub struct HostKey {
     pub fingerprint: String,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Options {
+    /// Controllo degli aggiornamenti all'avvio, al massimo una volta al giorno
+    pub auto_update: bool,
+    pub last_check: u64,
+    /// Versione usata l'ultima volta, per dire quando è cambiata
+    pub last_version: String,
+}
+impl Default for Options {
+    fn default() -> Self {
+        Options { auto_update: true, last_check: 0, last_version: String::new() }
+    }
+}
+
 pub struct Book {
-    dir: PathBuf,
+    pub dir: PathBuf,
+    options: Mutex<Options>,
     devices: Mutex<Vec<Device>>,
     keys: Mutex<BTreeMap<String, HostKey>>,
 }
@@ -74,8 +90,22 @@ impl Book {
         Ok(Book {
             devices: Mutex::new(load(&dir.join("schedario.json"))?),
             keys: Mutex::new(load(&dir.join("chiavi-host.json"))?),
+            options: Mutex::new(load(&dir.join("opzioni.json"))?),
             dir,
         })
+    }
+
+    pub fn options(&self) -> Options {
+        self.options.lock().unwrap().clone()
+    }
+
+    pub fn set_options(&self, f: impl FnOnce(&mut Options)) -> Res<()> {
+        let mut g = self.options.lock().unwrap();
+        let mut o = g.clone();
+        f(&mut o);
+        save(&self.dir.join("opzioni.json"), &o)?;
+        *g = o;
+        Ok(())
     }
 
     pub fn devices(&self) -> Vec<Device> {

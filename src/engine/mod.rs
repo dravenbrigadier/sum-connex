@@ -9,6 +9,7 @@ pub mod session;
 pub mod ssh;
 pub mod telnet;
 pub mod transfer;
+pub mod update;
 
 use serde_json::{json, Value};
 use std::collections::HashMap;
