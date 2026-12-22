@@ -20,7 +20,13 @@ impl Ui for Fake {
         self.log.lock().unwrap().push((e.into(), v.clone()));
         if e == "ask" {
             let (s, c) = (self.reply.clone(), self.core.get().unwrap().clone());
-            tokio::spawn(async move { c.answer(v["id"].as_u64().unwrap(), s(&v)) });
+            tokio::spawn(async move {
+                let r = s(&v);
+                // "mai": l'utente non risponde
+                if r.as_deref() != Some(&["mai".to_string()]) {
+                    c.answer(v["id"].as_u64().unwrap(), r)
+                }
+            });
         } else if e == "out" && self.ack {
             let c = self.core.get().unwrap().clone();
             tokio::spawn(async move { session::ack(&c, v["sid"].as_u64().unwrap() as u32, STANDARD.decode(v["b64"].as_str().unwrap()).unwrap().len()) });
@@ -310,7 +316,7 @@ async fn seriale() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn chiudere_mentre_si_attende_la_password() {
-    let (c, f, _d) = setup(true, |v| if v["kind"] == "hostkey" { Some(vec!["once".into()]) } else { std::thread::sleep(Duration::from_secs(2)); None });
+    let (c, f, _d) = setup(true, |v| if v["kind"] == "hostkey" { Some(vec!["once".into()]) } else { Some(vec!["mai".into()]) });
     session::open(&c, 9, dev("z", "ssh", 2201), 80, 24);
     f.until("domanda", |f| f.count("password") == 1).await;
     session::close(&c, 9);
