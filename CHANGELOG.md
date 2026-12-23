@@ -1,5 +1,12 @@
 # Novità
 
+## 0.4.0 (23 dicembre 2026)
+
+- **Aspetto Vetro**: cornici trasparenti, riflessi, sfondo azzurro e icone ridisegnate. L'aspetto di prima resta e si chiama *Classico*: si cambia da Opzioni.
+- **Monitor Ufficio 1981**: scatola squadrata grigio caldo, cornice profonda e manopole che girano. È il nuovo monitor iniziale; gli altri quattro restano.
+- **Caratteri originali** dei terminali, punto per punto e con le proporzioni di allora: IBM 5151 (scheda MDA), CGA, EGA, VGA e DEC VT220. Si scelgono dal menu *Carattere* sul monitor.
+- Con questi caratteri le righe scure dello schermo seguono i punti delle lettere.
+
 ## 0.3.0 (23 dicembre 2026)
 
 - **Condivisioni Windows (SMB 2 e 3)** nei due pannelli, da sole o accanto a SSH sullo stesso apparecchio, come nei NAS.

@@ -1,6 +1,6 @@
 [package]
 name = "sumconnex"
-version = "0.3.0"
+version = "0.4.0"
 description = "Sum Connex - terminale e file manager per gli apparecchi di casa"
 authors = ["Stefano Alessandri"]
 license = "MIT"

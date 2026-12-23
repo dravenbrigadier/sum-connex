@@ -11,9 +11,12 @@ const Sfx=(()=>{let ac=null,on=store.get('snd',false);
 const Look=(()=>{
  const skin=v=>{document.body.dataset.skin=v;store.set('skin',v);$$('svg[data-n]').forEach(s=>s.outerHTML=icon(s.dataset.n))};
  $('#skin').onclick=()=>skin(document.body.dataset.skin==='vetro'?'classico':'vetro');
- const CASES=['avorio','nero','legno','arancio'],NAMES={avorio:'Avorio',nero:'Nero da laboratorio',legno:'Legno anni 70',arancio:'Arancio pop'};
- let c=store.get('case','avorio');if(!CASES.includes(c))c='avorio';document.body.dataset.case=c;
- $('#case').onclick=()=>{c=CASES[(CASES.indexOf(c)+1)%CASES.length];document.body.dataset.case=c;store.set('case',c);Sfx.switch();status('Monitor: '+NAMES[c])};
+ const CASES=['ufficio','avorio','nero','legno','arancio'],NAMES={ufficio:'Ufficio 1981',avorio:'Avorio',nero:'Nero da laboratorio',legno:'Legno anni 70',arancio:'Arancio pop'};
+ let c=store.get('mon','ufficio');if(!CASES.includes(c))c='ufficio';
+ const mon=v=>{c=v;document.body.dataset.case=c;store.set('mon',c)};document.body.dataset.case=c;
+ // Le manopole girano con il valore
+ $$('.knob input').forEach(e=>{const f=()=>e.parentElement.style.setProperty('--v',(e.value-e.min)/(e.max-e.min));e.addEventListener('input',f);setTimeout(f)});
+ $('#case').onclick=()=>{mon(CASES[(CASES.indexOf(c)+1)%CASES.length]);Sfx.switch();status('Monitor: '+NAMES[c])};
  // Schermo curvo: una mappa di spostamento, ricalcolata quando cambia la misura
  let on=store.get('curve',false),t=null;const scr=()=>$('#screens');
  function build(){const e=scr(),w=e.clientWidth,h=e.clientHeight;if(!on||!w||!h){e.style.filter='';return}
@@ -23,4 +26,4 @@ const Look=(()=>{
   s.innerHTML=`<filter id="tubo" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${cv.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${(K*2).toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   e.style.filter='url(#tubo)'}
  new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,120)}).observe(scr());
- return{skin,curve:v=>{on=v;store.set('curve',v);build()}}})();
+ return{skin,mon,get case(){return c},cases:NAMES,curve:v=>{on=v;store.set('curve',v);build()}}})();

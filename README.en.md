@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.4.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.4.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -11,7 +11,7 @@
 
 <p align="center">
   <b>One program to connect to every device in the house</b><br>
-  Terminal inside a phosphor monitor · two-pane file manager in early Windows style · new and old protocols
+  Terminal inside a phosphor monitor · two-pane file manager in vintage Windows style · new and old protocols
 </p>
 
 <p align="center">
@@ -26,12 +26,12 @@
 ---
 
 > [!NOTE]
-> **Version 0.3.0.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
+> **Version 0.4.0.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 
 - **Terminal**: SSH, Telnet, serial and raw connections inside a 1970s/80s monitor with curved glass, scan lines and green, amber, white or colour phosphors.
-- **Files**: two panes side by side, this computer and the device, with early Windows style frames and icons. Copy, synchronise, queue.
+- **Files**: two panes side by side, this computer and the device, with glass frames and glossy icons, or an early Windows look. Copy, synchronise, queue.
 - **Network**: finds the devices that are on, recognises their services and suggests how to connect.
 - **Control panel**: gauges and lamps for load, memory, temperature and disks, with an alert when a device stops answering.
 - **Local AI assistant**: explains errors and suggests commands with Strata, Basalt, Ollama or LM Studio. It never runs anything, and nothing leaves your network.
@@ -54,6 +54,10 @@ Demo images, in Italian: devices, addresses and files are made up.
 <td><img src="docs/screenshots/06-quadro.jpg" alt="Control panel"></td>
 <td><img src="docs/screenshots/07-assistente.jpg" alt="Assistant beside the terminal"></td>
 </tr>
+<tr>
+<td><img src="docs/screenshots/08-classico.jpg" alt="Classic look"></td>
+<td><img src="docs/screenshots/09-vt220.jpg" alt="DEC VT220 font"></td>
+</tr>
 </table>
 
 Opening `ui/index.html` in a browser starts a demo with simulated data.
@@ -64,7 +68,7 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 
 ## Features
 
-- **Terminal**: SSH-2 (password, OpenSSH and `.ppk` keys, two-step verification, post-quantum key exchange), Telnet, serial port and raw TCP; several sessions, 10,000 lines of scrollback, adjustable phosphor monitor in four styles, files beside the terminal, ready-made commands per device.
+- **Terminal**: SSH-2 (password, OpenSSH and `.ppk` keys, two-step verification, post-quantum key exchange), Telnet, serial port and raw TCP; several sessions, 10,000 lines of scrollback, adjustable phosphor monitor in five styles, original IBM MDA, CGA, EGA, VGA and DEC VT220 fonts rebuilt dot by dot, files beside the terminal, ready-made commands per device.
 - **Files**: two panes, each on this computer or on a device over SFTP or SMB 2/3, device-to-device copy, two transfers at a time, function keys and drag and drop. A file replaces the old one only once fully copied. Direct editing keeps the previous version.
 - **Backups**: files, folders or command output, on a schedule, with comparison and restore. Stored unencrypted on the PC.
 - **Address book and network**: grouped devices, web panel shortcut, port search on a private network, only on request.
@@ -105,7 +109,7 @@ With [Rust](https://rustup.rs) stable on Windows 10 or 11: `cargo build --releas
 
 ## Credits
 
-Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. It uses [xterm.js](https://xtermjs.org) (MIT) and fonts based on IBM Plex Mono, VT323, Silkscreen, Arimo (OFL) and 3270font (BSD).
+Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. It uses [xterm.js](https://xtermjs.org) (MIT) and fonts based on IBM Plex Mono, VT323, Silkscreen, Arimo (OFL) 3270font (BSD) and Glass TTY VT220 (public domain). The IBM adapter fonts come from [VileR's collection](https://github.com/viler-int10h/vga-text-mode-fonts); see `ui/fonts/LICENSE-ibm.txt`. IBM, DEC and Windows are trademarks of their owners, unrelated to this project.
 
 ## License
 

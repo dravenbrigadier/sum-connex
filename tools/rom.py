@@ -2,6 +2,7 @@
 """Trasforma i caratteri originali dei terminali, punto per punto, in ui/fonts/<nome>.woff2.
 Ogni punto del carattere diventa un rettangolo con le proporzioni che aveva sullo schermo 4:3
 (80 colonne per 25 o 24 righe), quindi le lettere sono alte e strette come allora.
+Serve anche tools/cornici.py, per linee e blocchi che la ROM non aveva.
 Uso: python3 tools/rom.py MDA9.F14 14 9 11 mda         ROM IBM: 256 segni da 8 punti, codifica CP437
      python3 tools/rom.py Glass_TTY_VT220.ttf 10 10 8 vt220   DEC VT220
 Argomenti: file, righe per segno, colonne della cella, righe sopra la linea di base, nome."""

@@ -272,3 +272,25 @@ dialog::backdrop{background:#0008}
 @media(max-width:900px){#terminale{flex-direction:column}#dock{width:100%;height:46%}.tbar{margin:0 10px -7px;flex-wrap:wrap}.qg{grid-template-columns:minmax(0,1fr)}.cr{grid-template-columns:1fr}.vr{grid-template-columns:1fr 1fr}}
 
 .proto button{margin-left:10px;font:inherit;padding:1px 9px;border:1px solid #000;background:var(--face);color:#000;cursor:pointer}
+
+/* Monitor "Ufficio 1981": scatola squadrata grigio caldo, cornice profonda, manopole che girano */
+[data-case=ufficio] .crt{border-radius:12px 12px 9px 9px;padding:20px 30px 0;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),linear-gradient(#e9e5d8 0 1.5%,#dad5c5 6%,#d3cdbc 70%,#c2bba8);
+ box-shadow:inset 0 2px 0 #fffdf3,inset 2px 0 0 #f3efe2,inset -3px 0 3px #a79f8a,inset 0 -5px 5px #968e78,0 26px 40px #000b}
+[data-case=ufficio] .vents{height:16px;margin:0 60px 14px;opacity:1;border-radius:0;background:repeating-linear-gradient(#8f8874 0 2px,#f0ecdf 2px 3px,#0000 3px 7px)}
+[data-case=ufficio] .well{padding:0;border:30px solid;border-color:#8d8673 #b1a995 #cfc8b5 #a29a86;border-radius:9px;background:#15140f;box-shadow:0 0 0 1px #8c856f,0 1px 0 2px #f4f0e4,inset 0 0 0 3px #3a362b}
+[data-case=ufficio] .tube{border-radius:44px/38px;border:0;box-shadow:inset 0 0 26px #000,0 0 0 2px #0b0a07}
+[data-case=ufficio] .glass{background:linear-gradient(118deg,#ffffff17 0 21%,#ffffff05 21.4% 30%,transparent 30.4%),radial-gradient(ellipse at center,transparent 60%,#0009 100%),repeating-linear-gradient(transparent 0 calc(var(--pitch,4px)/2),rgba(0,0,0,var(--scan)) calc(var(--pitch,4px)/2) var(--pitch,4px)) 0 24px}
+[data-case=ufficio] #screens{inset:24px 32px}
+[data-case=ufficio] .chin{color:#4a4536;padding:12px 4px 14px;border-top:1px solid #a39b86;box-shadow:inset 0 1px 0 #f4f0e4;margin-top:14px}
+[data-case=ufficio] .badge{background:linear-gradient(#f2f3f3,#b9bcbd 45%,#dadcdc);color:#23272b;border:1px solid #7b7d7a;border-radius:1px;padding:4px 14px 4px 6px;box-shadow:0 1px 0 #fff;letter-spacing:.5px;font-weight:700}
+[data-case=ufficio] .leds span::before{width:9px;height:9px;border-radius:50%;background:#4d1a12}[data-case=ufficio] .leds .on::before{background:radial-gradient(circle at 35% 30%,#ffc9b8,#ff3b1f 55%)}
+[data-case=ufficio] .phos button,[data-case=ufficio] .car select{background:linear-gradient(#efebdf,#d5cfbe);border-color:#7f7864;border-radius:2px;color:#37332a;box-shadow:inset 0 1px 0 #fff,0 2px 0 #8d8571}
+[data-case=ufficio] .phos{gap:3px}[data-case=ufficio] .phos button[aria-pressed=true]{background:linear-gradient(#8b8470,#a39b86);color:#fff;box-shadow:inset 0 2px 4px #0008;transform:translateY(1px)}
+[data-case=ufficio] #terminale .knob{position:relative;width:74px;justify-items:center;gap:4px;font-size:12px;order:0}
+[data-case=ufficio] .knob::after{content:"";order:-1;width:40px;height:40px;border-radius:50%;transform:rotate(calc(-135deg + var(--v,.5)*270deg));background:linear-gradient(#f5f1e4,#f5f1e4) center 4px/3px 12px no-repeat,radial-gradient(circle,#3c3a34 0 46%,#23211d 48% 52%,#0000 53%),repeating-conic-gradient(#4b4840 0 6deg,#1d1b17 6deg 12deg)}
+[data-case=ufficio] .knob::before{content:"";position:absolute;top:-3px;width:46px;height:46px;border-radius:50%;box-shadow:0 3px 5px #0007,inset 0 0 0 2px #a39b86}
+[data-case=ufficio] #terminale .knob input{position:absolute;inset:0;height:100%;opacity:0;cursor:ew-resize}
+[data-case=ufficio] .knob:focus-within::before{box-shadow:0 0 0 2px #2f8fe0}
+[data-skin=vetro] #splash{background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(77,255,136,.17),transparent 75%),radial-gradient(ellipse at 60% 75%,#1f7dc4,#0d437f 45%,#061f40)}
+@media(max-width:900px){[data-case=ufficio] .crt{padding:12px 10px 0}[data-case=ufficio] .well{border-width:14px}[data-case=ufficio] #screens{inset:16px 14px}}
