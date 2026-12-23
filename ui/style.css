@@ -1,3 +1,4 @@
+@font-face{font-family:"Sum Bit";src:url(fonts/sumbit.woff2)}
 @font-face{font-family:MDA;src:url(fonts/mda-box.woff2)}
 @font-face{font-family:MDA;src:url(fonts/mda.woff2)}
 @font-face{font-family:VT220;src:url(fonts/vt220-box.woff2)}
@@ -186,7 +187,7 @@ dialog::backdrop{background:#0008}
 .row.cur{outline:1px dotted #000;outline-offset:-1px}.pane.off .row.cur{outline:0}
 .row.sel.cur{outline-color:#fff}
 .pane.drop .list{box-shadow:inset 0 0 0 3px var(--navy)}
-#jobs{height:96px}#jobs:has(.none){height:38px}.none{margin:6px 0;color:#444}
+#jobs{height:96px}#jobs:has(.none){height:38px;overflow:hidden}.none{margin:6px 0;color:#444}
 .job{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 170px 74px}.job button{padding:3px 6px;font-size:13px}
 .job .bad{color:#a00000}
 
@@ -294,3 +295,6 @@ dialog::backdrop{background:#0008}
 [data-case=ufficio] .knob:focus-within::before{box-shadow:0 0 0 2px #2f8fe0}
 [data-skin=vetro] #splash{background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(77,255,136,.17),transparent 75%),radial-gradient(ellipse at 60% 75%,#1f7dc4,#0d437f 45%,#061f40)}
 @media(max-width:900px){[data-case=ufficio] .crt{padding:12px 10px 0}[data-case=ufficio] .well{border-width:14px}[data-case=ufficio] #screens{inset:16px 14px}}
+
+/* fosforo "Carta": nero su bianco, solo nel monitor compatto */
+body:not([data-case=compatto]) .phos [data-ph=carta]{display:none}

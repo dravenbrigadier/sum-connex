@@ -1,5 +1,11 @@
 # Novità
 
+## 0.6.0 (23 dicembre 2026)
+
+- **Aspetto Mac anni 80**: solo bianco, nero e retini, barra dei menu, finestre con la barra a righe, icone a un bit. Si sceglie da Opzioni, accanto a Vetro e Classico.
+- **Monitor Compatto 1984**, solo con questo aspetto: tutto in uno, con la fessura del dischetto e il nuovo fosforo *Carta*, nero su bianco.
+- **Sum Bit**, un carattere a punti disegnato per questo aspetto, con tutte le lettere accentate.
+
 ## 0.5.0 (23 dicembre 2026)
 
 - **Accensione dalla rete (Wake on LAN)**: pulsante *Accendi* nella scheda dell'apparecchio e nel quadro di controllo. Il programma aspetta che risponda e avvisa quando è pronto.

@@ -9,14 +9,17 @@ const Sfx=(()=>{let ac=null,on=store.get('snd',false);
   alarm:()=>{for(let i=0;i<3;i++){tone(880,i*.3,.13,.07,'square');tone(660,i*.3+.14,.13,.07,'square')}}}})();
 
 const Look=(()=>{
- const skin=v=>{document.body.dataset.skin=v;store.set('skin',v);$$('svg[data-n]').forEach(s=>s.outerHTML=icon(s.dataset.n))};
- $('#skin').onclick=()=>skin(document.body.dataset.skin==='vetro'?'classico':'vetro');
- const CASES=['ufficio','avorio','nero','legno','arancio'],NAMES={ufficio:'Ufficio 1981',avorio:'Avorio',nero:'Nero da laboratorio',legno:'Legno anni 70',arancio:'Arancio pop'};
- let c=store.get('mon','ufficio');if(!CASES.includes(c))c='ufficio';
- const mon=v=>{c=v;document.body.dataset.case=c;store.set('mon',c)};document.body.dataset.case=c;
+ const skin=v=>{document.body.dataset.skin=v;store.set('skin',v);setCase();Term.retheme();$$('svg[data-n]').forEach(s=>s.outerHTML=icon(s.dataset.n))};
+ const SKINS={vetro:'Vetro',classico:'Classico',mac:'Mac anni 80'};
+ $('#skin').onclick=()=>{const k=Object.keys(SKINS);skin(k[(k.indexOf(document.body.dataset.skin)+1)%k.length]);status('Aspetto: '+SKINS[document.body.dataset.skin])};
+ const ALL=['compatto','ufficio','avorio','nero','legno','arancio'],NAMES={compatto:'Compatto 1984',ufficio:'Ufficio 1981',avorio:'Avorio',nero:'Nero da laboratorio',legno:'Legno anni 70',arancio:'Arancio pop'};
+ // Il compatto esiste solo con l'aspetto Mac, che ricorda il proprio monitor a parte
+ const mac=()=>document.body.dataset.skin==='mac',cases=()=>ALL.filter(k=>mac()||k!=='compatto');let c;
+ const setCase=()=>{c=store.get(mac()?'monMac':'mon',cases()[0]);if(!cases().includes(c))c=cases()[0];document.body.dataset.case=c};setCase();
+ const mon=v=>{store.set(mac()?'monMac':'mon',v);setCase();Term.retheme()};
  // Le manopole girano con il valore
  $$('.knob input').forEach(e=>{const f=()=>e.parentElement.style.setProperty('--v',(e.value-e.min)/(e.max-e.min));e.addEventListener('input',f);setTimeout(f)});
- $('#case').onclick=()=>{mon(CASES[(CASES.indexOf(c)+1)%CASES.length]);Sfx.switch();status('Monitor: '+NAMES[c])};
+ $('#case').onclick=()=>{{const k=cases();mon(k[(k.indexOf(c)+1)%k.length])}Sfx.switch();status('Monitor: '+NAMES[c])};
  // Schermo curvo: una mappa di spostamento, ricalcolata quando cambia la misura
  let on=store.get('curve',false),t=null;const scr=()=>$('#screens');
  function build(){const e=scr(),w=e.clientWidth,h=e.clientHeight;if(!on||!w||!h){e.style.filter='';return}
@@ -26,4 +29,4 @@ const Look=(()=>{
   s.innerHTML=`<filter id="tubo" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${cv.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${(K*2).toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   e.style.filter='url(#tubo)'}
  new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,120)}).observe(scr());
- return{skin,mon,get case(){return c},cases:NAMES,curve:v=>{on=v;store.set('curve',v);build()}}})();
+ return{skin,skins:SKINS,mon,get case(){return c},get cases(){return Object.fromEntries(cases().map(k=>[k,NAMES[k]]))},curve:v=>{on=v;store.set('curve',v);build()}}})();

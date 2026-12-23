@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.5.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.5.0">
+  <img src="https://img.shields.io/badge/versione-0.6.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.6.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.5.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.6.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -101,6 +101,10 @@ Immagini della dimostrazione: apparecchi, indirizzi e file sono inventati.
 <td><a href="docs/screenshots/08-classico.jpg"><img src="docs/screenshots/08-classico.jpg" alt="Aspetto Classico"></a><p align="center"><sub><b>Classico</b> · l'altro aspetto, da primi Windows</sub></p></td>
 <td><a href="docs/screenshots/09-vt220.jpg"><img src="docs/screenshots/09-vt220.jpg" alt="Caratteri del DEC VT220"></a><p align="center"><sub><b>DEC VT220</b> · il carattere del 1983 a fosfori ambra</sub></p></td>
 </tr>
+<tr>
+<td><a href="docs/screenshots/10-mac.jpg"><img src="docs/screenshots/10-mac.jpg" alt="Aspetto Mac anni 80"></a><p align="center"><sub><b>Mac anni 80</b> · schedario in bianco e nero</sub></p></td>
+<td><a href="docs/screenshots/11-mac-terminale.jpg"><img src="docs/screenshots/11-mac-terminale.jpg" alt="Monitor compatto, nero su bianco"></a><p align="center"><sub><b>Mac anni 80</b> · monitor Compatto 1984</sub></p></td>
+</tr>
 </table>
 
 Aprendo `ui/index.html` nel browser parte una dimostrazione con dati simulati.
@@ -133,6 +137,7 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 ### Aspetto
 - **Vetro**: cornici trasparenti e riflessi, nello spirito dei desktop di fine anni 2000.
 - **Classico**: grigio e blu dei primi anni 90. Si cambia da Opzioni.
+- **Mac anni 80**: solo bianco, nero e retini, barra dei menu, finestre a righe e un carattere a punti disegnato per il progetto. Ha un monitor tutto suo, compatto e con testo nero su bianco.
 
 ### File
 - Due pannelli, ognuno su questo computer o su un apparecchio, con **SFTP** o con le **condivisioni Windows** (SMB 2 e 3). Si copia anche **da un apparecchio all'altro**.
@@ -266,6 +271,7 @@ ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
 installer/            script e immagini dell'installer (NSIS)
 tests/                collaudo con server veri
 tools/cornici.py      prepara i caratteri del terminale, con linee e blocchi
+tools/bit.py          disegna "Sum Bit", il carattere dell'aspetto Mac anni 80
 tools/rom.py          trasforma i caratteri originali dei terminali, punto per punto
 docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 ```
@@ -274,7 +280,7 @@ docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 
 Grazie a Simon Tatham e agli autori di [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), e a Martin Přikryl e agli autori di [WinSCP](https://winscp.net), che sono il punto di riferimento del progetto. Sum Connex è indipendente e non è affiliato a nessuno dei due.
 
-Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [smb2](https://crates.io/crates/smb2), [xterm.js](https://xtermjs.org) e i caratteri [IBM Plex Mono](https://github.com/IBM/plex) (qui adattato con il nome "Sum Nitido"), [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL), [3270font](https://github.com/rbanffy/3270font) (BSD), [Glass TTY VT220](https://github.com/svofski/glasstty) (pubblico dominio). I caratteri delle schede IBM vengono dalla [raccolta di VileR](https://github.com/viler-int10h/vga-text-mode-fonts); i dettagli sono in `ui/fonts/LICENSE-ibm.txt`. IBM, DEC e Windows sono marchi dei rispettivi proprietari, estranei al progetto.
+Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [smb2](https://crates.io/crates/smb2), [xterm.js](https://xtermjs.org) e i caratteri [IBM Plex Mono](https://github.com/IBM/plex) (qui adattato con il nome "Sum Nitido"), [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL), [3270font](https://github.com/rbanffy/3270font) (BSD), [Glass TTY VT220](https://github.com/svofski/glasstty) (pubblico dominio). I caratteri delle schede IBM vengono dalla [raccolta di VileR](https://github.com/viler-int10h/vga-text-mode-fonts); i dettagli sono in `ui/fonts/LICENSE-ibm.txt`. IBM, DEC, Mac e Windows sono marchi dei rispettivi proprietari, estranei al progetto.
 
 Le versioni sono descritte in [CHANGELOG.md](CHANGELOG.md).
 

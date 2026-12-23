@@ -1,6 +1,6 @@
 // Terminale: una sessione per etichetta, tutte nello stesso monitor.
 const Term=(()=>{
- const PH={verde:['#4dff88','77,255,136'],ambra:['#ffb52e','255,170,40'],bianco:['#e6f0ff','205,222,255'],colore:['#d8e2dc','120,200,190']};
+ const PH={carta:['#000','255,255,255'],verde:['#4dff88','77,255,136'],ambra:['#ffb52e','255,170,40'],bianco:['#e6f0ff','205,222,255'],colore:['#d8e2dc','120,200,190']};
  const S=new Map();let cur=null,n=0,fontReady=Promise.all(['24px VT323','24px F3270','28px MDA','28px VT220','28px CGA','28px EGA','28px VGA','400 24px Nitido','700 24px Nitido'].flatMap(f=>[document.fonts.load(f),document.fonts.load(f,'─')])).catch(()=>{});
  // [famiglia, scala per avere la stessa altezza, spessore del grassetto]
  // Per i caratteri originali il quarto valore è il numero di righe di punti: la misura scatta
@@ -13,12 +13,14 @@ const Term=(()=>{
   return{fontFamily:f+', monospace',fontSize:px,fontWeight:'400',fontWeightBold:b}};
  let deflt=store.get('ph','verde'),size=store.get('size',innerWidth<900?18:24);
  const led=(id,ms=90)=>{const e=$(id);e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),ms)};
- const ph=()=>S.get(cur)?.ph||deflt;
+ // Il monitor compatto nasce a inchiostro nero su carta bianca, e ricorda la sua scelta a parte
+ const comp=()=>document.body.dataset.case==='compatto';
+ const ph=()=>comp()?store.get('phMac','carta'):S.get(cur)?.ph||(deflt==='carta'?'verde':deflt);
  function theme(){const p=ph(),[c,g]=PH[p]||PH.verde,r=document.documentElement.style;r.setProperty('--ph',c);r.setProperty('--glow',g);$$('[data-ph]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ph===p));
-  const s=S.get(cur);if(!s)return;const t={background:'#00000000',foreground:c,cursor:c,cursorAccent:'#000',selectionBackground:`rgba(${g},.35)`};
+  document.body.dataset.ph=p;const W=p==='carta',s=S.get(cur);if(!s)return;const t={background:W?'#ffffff00':'#00000000',foreground:c,cursor:c,cursorAccent:W?'#fff':'#000',selectionBackground:W?'#0003':`rgba(${g},.35)`};
   // A fosfori un solo colore: i 256 colori diventano sfumature dello stesso
-  if(p!=='colore'){const dim=`rgb(${g.split(',').map(x=>Math.round(x*.55))})`;for(const k of['red','green','yellow','blue','magenta','cyan','white','brightRed','brightGreen','brightYellow','brightBlue','brightMagenta','brightCyan','brightWhite'])t[k]=c;t.black='#000';t.brightBlack=dim;
-   t.extendedAnsi=Array.from({length:240},(_,i)=>{const v=i<216?[Math.floor(i/36),Math.floor(i/6)%6,i%6].reduce((a,x,j)=>a+x/5*[.3,.55,.15][j],0):(i-216)/23;return`rgb(${g.split(',').map(x=>Math.round(x*(.45+.55*v)))})`})}
+  if(p!=='colore'){const dim=W?'#666':`rgb(${g.split(',').map(x=>Math.round(x*.55))})`;for(const k of['red','green','yellow','blue','magenta','cyan','white','brightRed','brightGreen','brightYellow','brightBlue','brightMagenta','brightCyan','brightWhite'])t[k]=c;t.black=W?'#fff':'#000';t.brightBlack=dim;
+   t.extendedAnsi=Array.from({length:240},(_,i)=>{const v=i<216?[Math.floor(i/36),Math.floor(i/6)%6,i%6].reduce((a,x,j)=>a+x/5*[.3,.55,.15][j],0):(i-216)/23;return W?`rgb(${Array(3).fill(Math.round(255*(1-v)*.45))})`:`rgb(${g.split(',').map(x=>Math.round(x*(.45+.55*v)))})`})}
   s.t.options.theme=t;s.t.options.minimumContrastRatio=p==='colore'?1:7}
  function tapes(){$('#tapes').innerHTML=[...S].map(([i,s])=>`<span><button role="tab" data-t="${i}" aria-selected="${i===cur}">${esc(s.d.name||s.d.host)}</button><button class="x" data-x="${i}" aria-label="Chiudi ${esc(s.d.name||s.d.host)}" title="Chiudi">x</button></span>`).join('');
   $$('[data-t]').forEach(b=>b.onclick=()=>show(+b.dataset.t));$$('[data-x]').forEach(b=>b.onclick=()=>close(+b.dataset.x));$('#noterm').hidden=S.size>0;$('#noterm').style.display=S.size?'none':''}
@@ -47,7 +49,7 @@ const Term=(()=>{
   else{s.t.write(`\x1b[0m\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?25h\r\n${was==='open'||state==='closed'?'':''}${plain(text)}\r\n\x1b[2mPremi Invio per ricollegarti${dev(s.d.id)?.wake?', oppure A per accenderlo dalla rete':''}.\x1b[0m\r\n`)}
   if(sid===cur){$('#l-on').classList.toggle('on',state==='open');status(text)}}
  function onOut({sid,b64}){const s=S.get(sid);if(!s)return;const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));if(sid===cur)led('#l-rx');s.t.write(b,()=>Api.call('term_ack',{sid,n:b.length}))}
- $$('[data-ph]').forEach(b=>b.onclick=()=>{const s=S.get(cur),p=b.dataset.ph;if(s){s.ph=p;const d=dev(s.d.id);if(d){d.phosphor=p;Api.call('book_put',{device:d}).catch(fail)}}else{deflt=p;store.set('ph',p)}theme();s?.t.focus()});
+ $$('[data-ph]').forEach(b=>b.onclick=()=>{const s=S.get(cur),p=b.dataset.ph;if(comp())store.set('phMac',p);else if(s){s.ph=p;const d=dev(s.d.id);if(d){d.phosphor=p;Api.call('book_put',{device:d}).catch(fail)}}else{deflt=p;store.set('ph',p)}theme();s?.t.focus()});
  const knob=(id,k,f)=>{const e=$(id),v=store.get(k);if(v!=null)e.value=v;f(e.value);e.oninput=()=>{store.set(k,+e.value);f(e.value)}};
  knob('#lum','lum',v=>document.documentElement.style.setProperty('--lum',v/100));knob('#scan','scan',v=>document.documentElement.style.setProperty('--scan',v/100));
  const restyle=()=>{for(const s of S.values())s.t.options=look();S.get(cur)?.fit.fit()};
@@ -55,7 +57,7 @@ const Term=(()=>{
  $('#car').innerHTML=Object.keys(CAR).map(k=>`<option ${k===car?'selected':''}>${k}</option>`).join('');$('#car').onchange=e=>{car=e.target.value;store.set('car',car);restyle();S.get(cur)?.t.focus()};
  new ResizeObserver(()=>{if(document.body.dataset.view==='terminale')S.get(cur)?.fit.fit()}).observe($('#screens'));
  theme();tapes();
- return{open,show:()=>show(cur),current:()=>{const s=S.get(cur);return s?{d:s.d,cwd:s.cwd,open:s.state==='open'}:null},
+ return{open,retheme:()=>{theme();S.get(cur)?.fit.fit()},show:()=>show(cur),current:()=>{const s=S.get(cur);return s?{d:s.d,cwd:s.cwd,open:s.state==='open'}:null},
   // Esegue nella sessione aperta su quell'apparecchio, o ne apre una
   run:(d,x)=>{const e=[...S].find(([i,s])=>s.d.id===d.id&&s.state==='open'&&(i===cur||S.get(cur)?.d.id!==d.id));if(e){App.go('terminale');show(e[0]);send(e[0],x+'\r')}else open(d,x+'\r')},
   // Scrive senza premere Invio: decide l'utente
