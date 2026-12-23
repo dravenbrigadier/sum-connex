@@ -28,6 +28,26 @@ pub struct Device {
     pub stop: u8,
     pub flow: String,
     pub phosphor: String,
+    /// Condivisioni Windows (SMB), oltre a SSH o da sole
+    pub smb: bool,
+    pub smb_user: String,
+    /// Scelto dall'interfaccia al momento: "smb" per aprire i file con SMB
+    pub via: String,
+    pub commands: Vec<Command>,
+    /// Compare nel quadro di controllo
+    pub watch: bool,
+    /// Percorsi da copiare; una riga che inizia con "!" è un comando di cui si salva la risposta
+    pub backup: Vec<String>,
+    /// Ogni quanti giorni; 0 = solo a mano
+    pub backup_days: u32,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Command {
+    pub name: String,
+    pub text: String,
+    pub confirm: bool,
 }
 
 impl Device {
@@ -53,10 +73,14 @@ pub struct Options {
     pub last_check: u64,
     /// Versione usata l'ultima volta, per dire quando è cambiata
     pub last_version: String,
+    /// IA locale: spenta finché l'utente non la accende
+    pub ai: bool,
+    pub ai_url: String,
+    pub ai_model: String,
 }
 impl Default for Options {
     fn default() -> Self {
-        Options { auto_update: true, last_check: 0, last_version: String::new() }
+        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new() }
     }
 }
 

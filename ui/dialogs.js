@@ -13,14 +13,16 @@ const Dlg=(()=>{
   d.oncancel=e=>{e.preventDefault();end(null)};
   d.showModal();init?.(f);(f.querySelector('[autofocus]')||f.querySelector('input:not([type=checkbox]),button')).focus()}
  function close(){cur=null;$('#dlg').close();$('#dlg').innerHTML='';setTimeout(next)}
- return{open:o=>new Promise(res=>{q.push({...o,res});next()}),
+ // Una seconda finestra sopra quella aperta, che resta com'è
+ const over=(title,html,yes)=>new Promise(res=>{const d=document.createElement('dialog');d.innerHTML=`<form class="win dlgw" style="--w:${yes?460:900}px"><header class="title"><h2>${esc(title)}</h2></header><div class="body">${html}<div class="btns"><button>${esc(yes||'Chiudi')}</button>${yes?'<button type="button">Annulla</button>':''}</div></div></form>`;document.body.append(d);const end=v=>{d.close();d.remove();res(v)};d.querySelector('form').onsubmit=e=>{e.preventDefault();end(true)};const n=d.querySelector('[type=button]');if(n)n.onclick=()=>end(false);d.oncancel=e=>{e.preventDefault();end(false)};d.showModal();d.querySelector('.btns button').focus()});
+ return{over,close:()=>cur?.end(null),open:o=>new Promise(res=>{q.push({...o,res});next()}),
   drop:id=>{const i=q.findIndex(x=>x.id===id);if(i>=0)q.splice(i,1)[0].res(null);else if(cur?.id===id){const m=cur;close();m.res(null)}}};
 })();
 const say=(title,text)=>Dlg.open({title,html:`<p>${esc(text)}</p>`,buttons:[['ok','Ho capito']]});
 const sure=(title,text,yes,no='Annulla')=>Dlg.open({title,html:`<p>${esc(text)}</p>`,buttons:[['ok',yes],['',no]]}).then(r=>!!r);
 const input=(title,label,value='')=>Dlg.open({title,html:`<div class="f"><label for="iv">${esc(label)}</label><input id="iv" name="x" value="${esc(value)}" spellcheck="false" autofocus></div>`,buttons:[['ok','OK'],['','Annulla']],init:f=>f.x.select(),check:(v,d)=>d.x.trim()?'':'Scrivi un nome.'}).then(r=>r?.x.trim());
 
-const bytes=n=>n<1024?n+' byte':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1).replace('.',',')+' MB':(n/1073741824).toFixed(2).replace('.',',')+' GB';
+const bytes=n=>n<1024?n+' byte':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1).replace('.',',')+' MB':n<1099511627776?(n/1073741824).toFixed(2).replace('.',',')+' GB':(n/1099511627776).toFixed(2).replace('.',',')+' TB';
 const date=t=>t?new Date(t*1e3).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
 
 // Domande del motore durante un collegamento o una copia

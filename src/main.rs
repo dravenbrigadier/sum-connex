@@ -2,7 +2,7 @@
 //! Ponte tra l'interfaccia e il motore.
 use serde_json::{json, Value};
 use std::sync::Arc;
-use sumconnex::engine::{book::Device, files, scan, secrets::Secrets, serial, session, ssh, transfer, update, Core, Res, Ui};
+use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, serial, session, ssh, transfer, update, Core, Res, Ui};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 struct Window(AppHandle);
@@ -33,12 +33,14 @@ fn book_delete(c: C, id: String) -> Res<Vec<Device>> {
     c.book.delete(&id)?;
     c.secrets.delete(&format!("pw:{id}"));
     c.secrets.delete(&format!("key:{id}"));
+    c.secrets.delete(&format!("smb:{id}"));
     Ok(c.book.devices())
 }
 #[tauri::command]
 fn forget_secrets(c: C, id: String) {
     c.secrets.delete(&format!("pw:{id}"));
     c.secrets.delete(&format!("key:{id}"));
+    c.secrets.delete(&format!("smb:{id}"));
 }
 #[tauri::command]
 fn host_key(c: C, device: Device) -> Option<String> {
@@ -117,6 +119,7 @@ async fn fs_peek(c: C<'_>, device: Option<Device>, dir: String, name: String) ->
 #[tauri::command]
 async fn fs_close(c: C<'_>, id: String) -> Res<()> {
     c.sftp.lock().await.remove(&id);
+    c.smb.lock().await.remove(&id);
     Ok(())
 }
 #[tauri::command]
@@ -205,15 +208,133 @@ async fn update_install(app: AppHandle, c: C<'_>) -> Res<()> {
     Ok(())
 }
 
+#[derive(serde::Serialize)]
+struct Doc {
+    text: String,
+    crlf: bool,
+    bom: bool,
+    sha: String,
+}
+fn doc(v: &[u8]) -> Res<Doc> {
+    let t = copies::to_text(v)?;
+    Ok(Doc { text: t.text, crlf: t.crlf, bom: t.bom, sha: copies::sha(v) })
+}
+#[tauri::command]
+async fn edit_open(c: C<'_>, device: Option<Device>, dir: String, name: String) -> Res<(String, Doc)> {
+    let f = files::get(&c, device.as_ref()).await?;
+    let p = f.join(&dir, &name);
+    let (v, cut) = f.read(&p, 2 << 20).await?;
+    if cut {
+        return Err("Il file supera i 2 MB: copialo con F5 e modificalo con il suo programma.".into());
+    }
+    Ok((p, doc(&v)?))
+}
+/// `sha` assente: sovrascrive anche se nel frattempo è cambiato.
+#[tauri::command]
+async fn edit_save(c: C<'_>, device: Option<Device>, path: String, text: String, crlf: bool, bom: bool, sha: Option<String>) -> Res<String> {
+    copies::save(&c, device.as_ref(), &path, &copies::from_text(&text, crlf, bom), sha.as_deref()).await
+}
+#[tauri::command]
+fn copies_list(c: C, id: String) -> Vec<copies::Item> {
+    copies::list(&c, &id)
+}
+#[tauri::command]
+fn copies_read(c: C, id: String, path: String, sha: String) -> Res<Doc> {
+    doc(&copies::read(&c, &id, &path, &sha)?)
+}
+#[tauri::command]
+async fn copies_run(c: C<'_>, device: Device) -> Res<(usize, usize, Vec<String>)> {
+    copies::run(&c, &device, false).await
+}
+/// Copie periodiche scadute: in silenzio. Restituisce (nome, esito).
+#[tauri::command]
+async fn copies_due(c: C<'_>) -> Res<Vec<(String, String)>> {
+    let mut out = vec![];
+    for d in copies::due(&c) {
+        let r = match copies::run(&c, &d, true).await {
+            Ok((n, _, bad)) if bad.is_empty() => format!("copia fatta, {n} file cambiati"),
+            Ok((_, _, bad)) => format!("copia incompleta: {}", bad.join("; ")),
+            Err(e) => format!("copia non fatta: {e}"),
+        };
+        out.push((d.label().to_string(), r));
+    }
+    Ok(out)
+}
+#[tauri::command]
+async fn copies_restore(c: C<'_>, device: Device, path: String, sha: String) -> Res<()> {
+    if path.starts_with('!') {
+        return Err("È la risposta di un comando: si può leggere e confrontare, non ripristinare.".into());
+    }
+    let v = copies::read(&c, &device.id, &path, &sha)?;
+    copies::save(&c, Some(&device), &path, &v, None).await.map(|_| ())
+}
+
+#[tauri::command]
+async fn probe(c: C<'_>, device: Device) -> Res<monitor::Probe> {
+    Ok(monitor::probe(&c, &device).await)
+}
+#[tauri::command]
+fn probe_stop(c: C) {
+    c.watched.lock().unwrap().clear()
+}
+
+#[tauri::command]
+async fn ai_find(c: C<'_>) -> Res<Value> {
+    let k = c.inner().clone();
+    let found = tokio::task::spawn_blocking(move || ai::discover(&k)).await.map_err(|e| e.to_string())?;
+    let o = c.book.options();
+    Ok(json!({ "on": o.ai, "url": o.ai_url, "model": o.ai_model, "key": c.secrets.get(ai::KEY).is_some(), "found": found }))
+}
+#[tauri::command]
+fn ai_set(c: C, on: bool, url: String, model: String, key: Option<String>) -> Res<()> {
+    if !url.trim().is_empty() {
+        ai::local(&url)?;
+    }
+    match key.as_deref().map(str::trim) {
+        Some("") => c.secrets.delete(ai::KEY),
+        Some(k) => c.secrets.set(ai::KEY, k)?,
+        None => {}
+    }
+    c.book.set_options(|o| {
+        o.ai = on;
+        o.ai_url = url.trim().into();
+        o.ai_model = model.trim().into();
+    })
+}
+#[tauri::command]
+async fn ai_ask(c: C<'_>, id: u64, question: String, context: String, device: String) -> Res<()> {
+    if !c.book.options().ai {
+        return Err("L'assistente è spento: accendilo da Opzioni.".into());
+    }
+    let k = c.inner().clone();
+    tokio::task::spawn_blocking(move || {
+        let s = ai::discover(&k).into_iter().next().ok_or("Nessuna IA locale trovata. Avvia Strata, Basalt oppure Ollama, o scrivi il suo indirizzo in Opzioni.")?;
+        let o = k.book.options();
+        let m = if o.ai_model.is_empty() || !(s.models.is_empty() || s.models.contains(&o.ai_model)) { s.models.first().cloned().unwrap_or_default() } else { o.ai_model };
+        k.ui.emit("ai", json!({ "id": id, "from": format!("{}{}", s.name, if m.is_empty() { String::new() } else { format!(", {m}") }) }));
+        ai::ask(&k, id, &s, &m, &question, &context, &device)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+#[tauri::command]
+fn ai_stop(c: C, id: u64) {
+    c.ai_stop.fetch_max(id, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// Usato dalla disinstallazione, se l'utente chiede di cancellare anche i suoi dati.
 fn erase(dir: &std::path::Path) {
     if let Ok(b) = sumconnex::engine::book::Book::open(dir.into()) {
         for d in b.devices() {
             Secrets::System.delete(&format!("pw:{}", d.id));
             Secrets::System.delete(&format!("key:{}", d.id));
+            Secrets::System.delete(&format!("smb:{}", d.id));
         }
     }
     Secrets::System.delete(update::TOKEN);
+    Secrets::System.delete(ai::KEY);
+    // Cartella creata e usata solo dal programma
+    let _ = std::fs::remove_dir_all(dir.join("copie"));
     update::clean(&dir.join("aggiornamento"));
     for f in ["schedario.json", "chiavi-host.json", "opzioni.json"] {
         let _ = std::fs::remove_file(dir.join(f));
@@ -249,7 +370,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             init, book_put, book_delete, forget_secrets, host_key, forget_host_key, answer, term_open, term_write, term_resize, term_ack, term_close,
-            serial_ports, fs_list, fs_mkdir, fs_rename, fs_delete, fs_chmod, fs_peek, fs_close, copy, job_cancel, scan_net, open_web, options, set_options, update_check, update_install
+            serial_ports, fs_list, fs_mkdir, fs_rename, fs_delete, fs_chmod, fs_peek, fs_close, copy, job_cancel, scan_net, open_web, options, set_options, update_check, update_install,
+            edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, ai_find, ai_set, ai_ask, ai_stop
         ])
         .run(tauri::generate_context!());
     if let Err(e) = r {

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.2.1-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.2.1">
+  <img src="https://img.shields.io/badge/versione-0.3.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.3.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.2.1.** Funzionano terminale SSH, Telnet, seriale e TCP, i file con SFTP, lo schedario e una ricerca semplice in rete. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.3.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -42,7 +42,7 @@ SSH, Telnet, seriale e connessioni dirette dentro un monitor degli anni 70/80: v
 <td width="50%" valign="top">
 
 ### 🗂️ File
-Due pannelli affiancati, questo computer e l'apparecchio, con finestre e icone da primi Windows. Copia, sincronizzazione e coda dei trasferimenti.
+Due pannelli affiancati, questo computer e l'apparecchio, con finestre e icone da primi Windows. SFTP e condivisioni Windows, coda dei trasferimenti e modifica diretta.
 
 </td>
 </tr>
@@ -57,6 +57,20 @@ Trova gli apparecchi accesi in casa, riconosce i servizi che offrono e propone i
 
 ### 🔐 Nuovo e vecchio insieme
 Cifrature recenti, anche post-quantistiche, per ciò che è aggiornato. I protocolli superati restano spenti e si abilitano un apparecchio alla volta.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🎛️ Quadro di controllo
+Lancette e spie: chi è acceso, carico, memoria, temperatura e dischi. Un avviso quando qualcosa smette di rispondere.
+
+</td>
+<td valign="top">
+
+### 🤖 Assistente con IA locale
+Spiega gli errori e propone comandi con Strata, Basalt, Ollama o LM Studio. Non esegue nulla e niente esce di casa.
 
 </td>
 </tr>
@@ -78,6 +92,10 @@ Immagini della dimostrazione: apparecchi, indirizzi e file sono inventati.
 <tr>
 <td><a href="docs/screenshots/05-apparecchio.jpg"><img src="docs/screenshots/05-apparecchio.jpg" alt="Nuovo apparecchio"></a><p align="center"><sub><b>Schedario</b> · la scheda di un nuovo apparecchio</sub></p></td>
 <td><a href="docs/screenshots/00-avvio.jpg"><img src="docs/screenshots/00-avvio.jpg" alt="Logo d'avvio"></a><p align="center"><sub><b>Avvio</b> · il fascio disegna il logo</sub></p></td>
+</tr>
+<tr>
+<td><a href="docs/screenshots/06-quadro.jpg"><img src="docs/screenshots/06-quadro.jpg" alt="Quadro di controllo"></a><p align="center"><sub><b>Quadro</b> · lancette, spie e dischi</sub></p></td>
+<td><a href="docs/screenshots/07-assistente.jpg"><img src="docs/screenshots/07-assistente.jpg" alt="Assistente accanto al terminale"></a><p align="center"><sub><b>Assistente</b> · accanto al terminale, monitor in legno</sub></p></td>
 </tr>
 </table>
 
@@ -103,18 +121,32 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Più sessioni insieme, 10.000 righe di storico, ricollegamento con Invio.
 - Emulazione xterm con 256 colori e colori reali; a fosfori diventano sfumature della stessa tinta.
 - Monitor regolabile: fosfori per ogni apparecchio, luminosità, righe, dimensione del testo e tre caratteri (nitido, pixel, 3270).
+- Quattro monitor a scelta, suoni e schermo curvo facoltativi.
+- **File accanto al terminale**, sullo stesso apparecchio: il pannello segue la cartella della shell quando questa la scrive nel titolo, come fanno Debian, Ubuntu e Raspberry Pi OS.
+- **Comandi pronti** per ogni apparecchio, con conferma per quelli delicati.
 
 ### File
-- Due pannelli, ognuno su questo computer o su un apparecchio con SFTP. Si copia anche **da un apparecchio all'altro**.
-- Tasti come nei file manager classici: F2 rinomina, F3 vedi, F4 permessi, F5 copia, F6 sposta, F7 cartella, F8 elimina, F9 terminale. Funziona anche il trascinamento.
+- Due pannelli, ognuno su questo computer o su un apparecchio, con **SFTP** o con le **condivisioni Windows** (SMB 2 e 3). Si copia anche **da un apparecchio all'altro**.
+- Tasti come nei file manager classici: F2 rinomina, F3 vedi, F4 modifica, F5 copia, F6 sposta, F7 cartella, F8 elimina, F9 terminale, F10 permessi. Funziona anche il trascinamento.
 - Coda con due trasferimenti insieme, annullamento, conferma prima di sostituire, date conservate.
 - Ogni file si scrive con un nome provvisorio e prende il posto del vecchio solo a copia completa.
 - In locale si elimina nel Cestino.
+- **Modifica diretta** dei file di testo: conserva la versione di prima e avvisa se nel frattempo il file è stato cambiato da altri.
 
 ### Schedario e rete
 - Apparecchi divisi per gruppi, con icona, note e pannello web.
 - **Cerca in rete** prova le porte più comuni sulla rete privata indicata. Parte solo su richiesta.
 - Barra degli indirizzi: `ssh://utente@192.168.1.20`, `telnet://192.168.1.2`, `tcp://host:porta`, `COM3`.
+
+### Quadro e copie
+- **Quadro di controllo** per gli apparecchi scelti. Con SSH legge carico, memoria, temperatura e dischi senza installare nulla; per gli altri dice se rispondono.
+- **Copie delle configurazioni** a mano, ogni giorno, settimana o mese: file, cartelle o la risposta di un comando. Si confrontano le versioni e si ripristinano. Le copie restano sul PC in `%APPDATA%\Sum Connex\copie`, **non cifrate**.
+
+### Assistente
+- Usa un'IA che gira in casa: **Strata**, **Basalt**, **Ollama**, LM Studio o un altro servizio compatibile con le API di OpenAI. È spento finché non lo accendi da Opzioni.
+- Accetta solo indirizzi di questo computer o della rete privata.
+- Legge il testo selezionato, o le ultime righe del terminale, solo quando lo chiedi. Nasconde le password riconoscibili, ma non può riconoscerle tutte.
+- Il comando proposto si può scrivere nel terminale: **Invio lo premi tu**. Quelli rischiosi hanno un avviso.
 
 ### Sicurezza
 - Password e frasi segrete nel **Gestore credenziali di Windows**, mai nei file.
@@ -124,7 +156,7 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Nessuna telemetria e nessun account.
 
 ### In arrivo
-- Altri protocolli per i file, ripresa dei trasferimenti, sincronizzazione delle cartelle, modifica remota.
+- Altri protocolli per i file, ripresa dei trasferimenti, sincronizzazione delle cartelle.
 - Inoltro di porte, host intermedi, agente delle chiavi, registrazione su file.
 - Importazione delle sessioni di PuTTY e WinSCP.
 - Riconoscimento degli apparecchi e Wake on LAN.
@@ -134,8 +166,8 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 | Ambito | Protocolli | Tappa |
 |---|---|:---:|
 | Terminale | SSH-2, Telnet, seriale, TCP diretto | 1 |
-| File | SFTP | 1 |
-| File | SCP, FTP, FTPS, SMB 2/3, WebDAV, S3 | 2 |
+| File | SFTP, SMB 2/3 | 1, 2 |
+| File | SCP, FTP, FTPS, WebDAV, S3 | 2 |
 | Scoperta | ARP, mDNS, SSDP/UPnP, WS-Discovery, NetBIOS, SNMP, Wake on LAN | 3 |
 | D'epoca | rlogin, SUPDUP, TFTP, NFS 3, XMODEM, YMODEM, ZMODEM | 4 |
 | Schermo remoto | VNC, RDP | 5 |
@@ -148,7 +180,7 @@ Sum Connex si collega agli apparecchi che offrono almeno un servizio di rete o u
 
 - [x] **0. Progetto**: studio di PuTTY e WinSCP, scelte tecniche, prototipo dell'interfaccia
 - [x] **1. Base**: terminale SSH, Telnet, seriale e TCP; file con SFTP; schedario e credenziali
-- [ ] **2. File**: altri protocolli, coda, sincronizzazione, modifica remota
+- [ ] **2. File**: condivisioni Windows, coda e modifica remota sono pronte; mancano altri protocolli e sincronizzazione
 - [ ] **3. Rete**: scoperta degli apparecchi, riconoscimento dei servizi, Wake on LAN
 - [ ] **4. D'epoca**: protocolli storici e trasferimenti su seriale
 - [ ] **5. Schermo remoto e accesso da fuori**: VNC, RDP, host intermedi, VPN già presenti sul PC
@@ -187,7 +219,7 @@ cargo build --release
 3. Su GitHub crea una Release con tag `v<versione>` e allega l'installer senza cambiargli nome. I programmi già installati la trovano da soli.
 
 ### Collaudo
-Le prove usano server veri: OpenSSH (recente, solo chiavi e con cifrature superate), telnetd, una porta seriale virtuale. Su Ubuntu, come root:
+Le prove usano server veri: OpenSSH (recente, solo chiavi e con cifrature superate), telnetd, una porta seriale virtuale e Samba. Su Ubuntu, come root:
 
 ```bash
 SUM_TEST=/tmp/sum-test tests/server.sh
@@ -203,7 +235,11 @@ src/engine/
   ssh.rs              connessione, chiave dell'host, accesso
   telnet.rs           negoziazione Telnet
   serial.rs           porta seriale
-  files.rs            file locali e SFTP con le stesse operazioni
+  files.rs            file locali, SFTP e SMB con le stesse operazioni
+  smb.rs              condivisioni Windows
+  copies.rs           versioni dei file modificati e copie delle configurazioni
+  monitor.rs          stato degli apparecchi per il quadro
+  ai.rs               assistente con IA locale
   transfer.rs         coda dei trasferimenti
   book.rs, secrets.rs schedario e credenziali
   scan.rs             ricerca in rete
@@ -220,7 +256,7 @@ docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 
 Grazie a Simon Tatham e agli autori di [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), e a Martin Přikryl e agli autori di [WinSCP](https://winscp.net), che sono il punto di riferimento del progetto. Sum Connex è indipendente e non è affiliato a nessuno dei due.
 
-Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [xterm.js](https://xtermjs.org) e i caratteri [IBM Plex Mono](https://github.com/IBM/plex) (qui adattato con il nome "Sum Nitido"), [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL), [3270font](https://github.com/rbanffy/3270font) (BSD).
+Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [smb2](https://crates.io/crates/smb2), [xterm.js](https://xtermjs.org) e i caratteri [IBM Plex Mono](https://github.com/IBM/plex) (qui adattato con il nome "Sum Nitido"), [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL), [3270font](https://github.com/rbanffy/3270font) (BSD).
 
 Le versioni sono descritte in [CHANGELOG.md](CHANGELOG.md).
 

@@ -25,8 +25,67 @@ impl Conn {
 #[derive(Default)]
 pub struct Slot(pub tokio::sync::Mutex<Weak<Conn>>);
 
+/// Apparecchi con cui l'accesso automatico è fallito: non si riprova finché l'utente non si
+/// collega a mano. Molti NAS bloccano l'indirizzo dopo pochi tentativi sbagliati.
+#[derive(Default)]
+pub struct Quiet(Mutex<std::collections::HashSet<String>>);
+
+tokio::task_local! {
+    /// Presente quando il collegamento parte da solo: nessuna domanda all'utente.
+    static QUIET: ();
+}
+pub const NEEDS_USER: &str = "Serve un primo collegamento a mano: apri il terminale o i file e ricorda la password.";
+
+fn quiet() -> bool {
+    QUIET.try_with(|_| ()).is_ok()
+}
+
+async fn ask(core: &Core, kind: &str, data: serde_json::Value) -> Res<Vec<String>> {
+    if quiet() {
+        return Err(NEEDS_USER.into());
+    }
+    core.ask(kind, data).await.ok_or_else(|| "Collegamento annullato.".into())
+}
+
+/// Come [`connect`], ma senza mai disturbare l'utente.
+pub async fn connect_quiet(core: &Arc<Core>, d: &Device) -> Res<Arc<Conn>> {
+    if core.quiet.0.lock().unwrap().contains(&d.id) {
+        return Err(NEEDS_USER.into());
+    }
+    let r = QUIET.scope((), connect(core, d)).await;
+    if matches!(&r, Err(e) if e == NEEDS_USER || e.contains("password") || e.contains("chiave")) {
+        core.quiet.0.lock().unwrap().insert(d.id.clone());
+    }
+    r
+}
+
+/// Esegue un comando senza terminale e ne raccoglie la risposta.
+pub async fn exec(conn: &Conn, cmd: &str, limit: usize, secs: u64) -> Res<(Vec<u8>, Option<u32>)> {
+    let run = async {
+        let mut ch = conn.handle.channel_open_session().await.map_err(err)?;
+        ch.exec(true, cmd).await.map_err(err)?;
+        let (mut out, mut code) = (vec![], None);
+        while let Some(m) = ch.wait().await {
+            match m {
+                russh::ChannelMsg::Data { data } => {
+                    out.extend_from_slice(&data);
+                    if out.len() > limit {
+                        return Err("La risposta è troppo lunga.".to_string());
+                    }
+                }
+                russh::ChannelMsg::ExitStatus { exit_status } => code = Some(exit_status),
+                russh::ChannelMsg::Failure => return Err("L'apparecchio non accetta comandi singoli.".into()),
+                _ => {}
+            }
+        }
+        Ok((out, code))
+    };
+    tokio::time::timeout(Duration::from_secs(secs), run).await.map_err(|_| "L'apparecchio non ha risposto in tempo.".to_string())?
+}
+
 pub struct Client {
     core: Arc<Core>,
+    quiet: bool,
     addr: String,
     label: String,
     info: Arc<Mutex<String>>,
@@ -66,6 +125,7 @@ impl client::Handler for Client {
                 "ATTENZIONE: la chiave di {} è cambiata. Può succedere dopo una reinstallazione o un ripristino, ma anche se qualcuno si è messo in mezzo. Connessione bloccata.\nPrima: {}\nOra: {}\nSe sai il motivo, usa \"Dimentica chiave host\" nella scheda dell'apparecchio e ricollegati.",
                 self.addr, old.fingerprint, now.fingerprint
             )),
+            None if self.quiet => deny(NEEDS_USER.into()),
             None => {
                 let a = self.core.ask("hostkey", json!({ "device": self.label, "addr": self.addr, "algo": now.algo, "fingerprint": now.fingerprint })).await;
                 match a.as_deref().and_then(|v| v.first()).map(String::as_str) {
@@ -163,6 +223,7 @@ pub async fn connect(core: &Arc<Core>, d: &Device) -> Res<Arc<Conn>> {
     }
     let c = Arc::new(login(core, d).await?);
     *g = Arc::downgrade(&c);
+    core.quiet.0.lock().unwrap().remove(&d.id);
     Ok(c)
 }
 
@@ -176,7 +237,7 @@ async fn login(core: &Arc<Core>, d: &Device) -> Res<Conn> {
         ..Default::default()
     });
     let (info, banner, why) = (Arc::default(), Arc::default(), Arc::<Mutex<Option<String>>>::default());
-    let h = Client { core: core.clone(), addr, label: d.label().into(), info: Arc::clone(&info), banner: Arc::clone(&banner), why: why.clone() };
+    let h = Client { core: core.clone(), quiet: quiet(), addr, label: d.label().into(), info: Arc::clone(&info), banner: Arc::clone(&banner), why: why.clone() };
     let sock = tcp(&d.host, d.port_or(22)).await?;
     let explain = |e: russh::Error| why.lock().unwrap().clone().filter(|_| !matches!(e, russh::Error::NoCommonAlgo { .. })).unwrap_or_else(|| err(e));
     let mut handle = client::connect_stream(config, sock, h).await.map_err(&explain)?;
@@ -186,7 +247,7 @@ async fn login(core: &Arc<Core>, d: &Device) -> Res<Conn> {
 
 async fn auth(core: &Arc<Core>, d: &Device, h: &mut client::Handle<Client>, explain: &impl Fn(russh::Error) -> String) -> Res<()> {
     let user = if d.user.trim().is_empty() {
-        core.ask("user", json!({ "device": d.label() })).await.and_then(|v| v.into_iter().next()).filter(|u| !u.is_empty()).ok_or("Collegamento annullato.")?
+        ask(core, "user", json!({ "device": d.label() })).await?.into_iter().next().filter(|u| !u.is_empty()).ok_or("Collegamento annullato.")?
     } else {
         d.user.trim().to_string()
     };
@@ -204,7 +265,7 @@ async fn auth(core: &Arc<Core>, d: &Device, h: &mut client::Handle<Client>, expl
             AuthResult::Success => return Ok(()),
             AuthResult::Failure { remaining_methods, partial_success } => {
                 methods = remaining_methods;
-                if !partial_success {
+                if !partial_success && !quiet() {
                     core.ui.emit("notice", json!({ "text": format!("{} non ha accettato la chiave: provo con la password.", d.label()) }));
                 }
             }
@@ -223,7 +284,7 @@ async fn auth(core: &Arc<Core>, d: &Device, h: &mut client::Handle<Client>, expl
         let (pw, keep) = match stored.take() {
             Some(p) => (p, false),
             None => {
-                let v = core.ask("password", json!({ "device": d.label(), "user": user, "retry": failed, "can_save": !d.id.starts_with("tmp:") })).await.ok_or("Collegamento annullato.")?;
+                let v = ask(core, "password", json!({ "device": d.label(), "user": user, "retry": failed, "can_save": !d.id.starts_with("tmp:") })).await?;
                 (v.first().cloned().unwrap_or_default(), v.get(1).is_some_and(|s| s == "save"))
             }
         };
@@ -254,7 +315,7 @@ async fn auth(core: &Arc<Core>, d: &Device, h: &mut client::Handle<Client>, expl
             AuthResult::Failure { remaining_methods, .. } => {
                 methods = remaining_methods;
                 failed = true;
-                if from_store {
+                if from_store && !quiet() {
                     core.secrets.delete(&sk);
                 }
             }
@@ -277,7 +338,7 @@ async fn interactive(core: &Arc<Core>, d: &Device, h: &mut client::Handle<Client
                     vec![pw.take().unwrap().to_string()]
                 } else {
                     let p: Vec<_> = prompts.iter().map(|p| json!({ "text": p.prompt, "echo": p.echo })).collect();
-                    core.ask("prompts", json!({ "device": d.label(), "name": name, "text": instructions, "prompts": p })).await.ok_or("Collegamento annullato.")?
+                    ask(core, "prompts", json!({ "device": d.label(), "name": name, "text": instructions, "prompts": p })).await?
                 };
                 h.authenticate_keyboard_interactive_respond(ans).await.map_err(explain)?
             }
@@ -309,7 +370,7 @@ async fn unlock(core: &Arc<Core>, d: &Device, text: &str) -> Res<russh::keys::Pr
         let (p, keep) = match stored.take() {
             Some(p) => (p, false),
             None => {
-                let v = core.ask("passphrase", json!({ "device": d.label(), "retry": failed, "can_save": !d.id.starts_with("tmp:") })).await.ok_or("Collegamento annullato.")?;
+                let v = ask(core, "passphrase", json!({ "device": d.label(), "retry": failed, "can_save": !d.id.starts_with("tmp:") })).await?;
                 (v.first().cloned().unwrap_or_default(), v.get(1).is_some_and(|s| s == "save"))
             }
         };
@@ -325,7 +386,9 @@ async fn unlock(core: &Arc<Core>, d: &Device, text: &str) -> Res<russh::keys::Pr
             }
             _ => {
                 failed = true;
-                core.secrets.delete(&sk);
+                if !quiet() {
+                    core.secrets.delete(&sk);
+                }
             }
         }
     }

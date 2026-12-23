@@ -16,12 +16,15 @@ const Term=(()=>{
   s.t.options.theme=t;s.t.options.minimumContrastRatio=p==='colore'?1:7}
  function tapes(){$('#tapes').innerHTML=[...S].map(([i,s])=>`<span><button role="tab" data-t="${i}" aria-selected="${i===cur}">${esc(s.d.name||s.d.host)}</button><button class="x" data-x="${i}" aria-label="Chiudi ${esc(s.d.name||s.d.host)}" title="Chiudi">x</button></span>`).join('');
   $$('[data-t]').forEach(b=>b.onclick=()=>show(+b.dataset.t));$$('[data-x]').forEach(b=>b.onclick=()=>close(+b.dataset.x));$('#noterm').hidden=S.size>0;$('#noterm').style.display=S.size?'none':''}
- function show(i){cur=i;for(const[k,s]of S)s.el.classList.toggle('on',k===i);theme();tapes();const s=S.get(i);if(!s){$('#l-on').classList.remove('on');status('Nessuna sessione aperta','');return}
-  $('#l-on').classList.toggle('on',s.state==='open');status(s.text,s.d.name||s.d.host);if(document.body.dataset.view==='terminale'){s.fit.fit();s.t.focus()}}
- async function open(d){await fontReady;const i=++n,el=document.createElement('div');$('#screens').append(el);
+ function show(i){cur=i;for(const[k,s]of S)s.el.classList.toggle('on',k===i);theme();tapes();const s=S.get(i);if(!s){$('#l-on').classList.remove('on');status('Nessuna sessione aperta','');Dock.session();return}
+  $('#l-on').classList.toggle('on',s.state==='open');status(s.text,s.d.name||s.d.host);if(document.body.dataset.view==='terminale'){s.fit.fit();s.t.focus()}Dock.session()}
+ const send=(i,x)=>{const s=S.get(i);if(s?.state==='open')Api.call('term_write',{sid:i,data:x.replace(/\r?\n/g,'\r')}).catch(fail)};
+ async function open(d,after){await fontReady;const i=++n,el=document.createElement('div');$('#screens').append(el);
   const t=new Terminal({...look(),cursorBlink:!matchMedia('(prefers-reduced-motion:reduce)').matches,allowTransparency:true,scrollback:10000}),fit=new FitAddon.FitAddon();
-  const s={d,t,fit,el,ph:d.phosphor||'',state:'',text:''};S.set(i,s);t.loadAddon(fit);t.open(el);cur=i;App.go('terminale');
-  t.onData(k=>{if(s.state==='open'){led('#l-tx');Api.call('term_write',{sid:i,data:k}).catch(()=>{})}else if(k==='\r'&&s.state!=='wait')connect(i)});
+  const s={after,cwd:'',d,t,fit,el,ph:d.phosphor||'',state:'',text:''};S.set(i,s);t.loadAddon(fit);t.open(el);cur=i;App.go('terminale');
+  t.onData(k=>{if(s.state==='open'){led('#l-tx');Sfx.key();Api.call('term_write',{sid:i,data:k}).catch(()=>{})}else if(k==='\r'&&s.state!=='wait')connect(i)});
+  // Molte shell scrivono nel titolo "utente@host: cartella"
+  t.onTitleChange(x=>{const m=x.match(/:\s*(~|\/)([^\x00-\x1f]*)$/);if(m){s.cwd=m[1]+m[2];if(i===cur)Dock.cwd()}});
   t.onResize(({cols,rows})=>{if(s.state==='open'||s.state==='wait')Api.call('term_resize',{sid:i,cols,rows})});
   t.attachCustomKeyEventHandler(e=>{if(e.type!=='keydown')return true;const k=e.key.toLowerCase(),sel=t.hasSelection();
    if(e.ctrlKey&&k==='c'&&(e.shiftKey||sel)){if(sel)navigator.clipboard.writeText(t.getSelection()).then(()=>t.clearSelection(),fail);e.preventDefault();return false}
@@ -34,7 +37,7 @@ const Term=(()=>{
  // I messaggi del motore non devono poter contenere comandi per il terminale
  const plain=t=>String(t).replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g,'').replace(/\n/g,'\r\n');
  function onSession({sid,state,text}){const s=S.get(sid);if(!s)return;const was=s.state;s.state=state;s.text=text;
-  if(state==='open'){s.t.write(`\x1b[2m${plain(text)}\x1b[0m\r\n\r\n`);Api.call('term_resize',{sid,cols:s.t.cols,rows:s.t.rows})}
+  if(state==='open'){s.t.write(`\x1b[2m${plain(text)}\x1b[0m\r\n\r\n`);Sfx.link();if(s.after)setTimeout(()=>{send(sid,s.after);s.after=null},900);Api.call('term_resize',{sid,cols:s.t.cols,rows:s.t.rows})}
   else{s.t.write(`\x1b[0m\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?25h\r\n${was==='open'||state==='closed'?'':''}${plain(text)}\r\n\x1b[2mPremi Invio per ricollegarti.\x1b[0m\r\n`)}
   if(sid===cur){$('#l-on').classList.toggle('on',state==='open');status(text)}}
  function onOut({sid,b64}){const s=S.get(sid);if(!s)return;const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));if(sid===cur)led('#l-rx');s.t.write(b,()=>Api.call('term_ack',{sid,n:b.length}))}
@@ -46,5 +49,10 @@ const Term=(()=>{
  $('#car').textContent=car;$('#car').onclick=()=>{const k=Object.keys(CAR);car=k[(k.indexOf(car)+1)%k.length];store.set('font',car);$('#car').textContent=car;restyle();S.get(cur)?.t.focus()};
  new ResizeObserver(()=>{if(document.body.dataset.view==='terminale')S.get(cur)?.fit.fit()}).observe($('#screens'));
  theme();tapes();
- return{open,show:()=>show(cur),onSession,onOut,onBanner:({sid,text})=>S.get(sid)?.t.write(text.split('\r\n').map(plain).join('\r\n')+'\r\n'),active:()=>[...S.values()].filter(s=>s.state==='open').length};
+ return{open,show:()=>show(cur),current:()=>{const s=S.get(cur);return s?{d:s.d,cwd:s.cwd,open:s.state==='open'}:null},
+  // Esegue nella sessione aperta su quell'apparecchio, o ne apre una
+  run:(d,x)=>{const e=[...S].find(([i,s])=>s.d.id===d.id&&s.state==='open'&&(i===cur||S.get(cur)?.d.id!==d.id));if(e){App.go('terminale');show(e[0]);send(e[0],x+'\r')}else open(d,x+'\r')},
+  // Scrive senza premere Invio: decide l'utente
+  put:x=>{send(cur,x);S.get(cur)?.t.focus()},
+  text:()=>{const s=S.get(cur);if(!s)return'';if(s.t.hasSelection())return s.t.getSelection();const b=s.t.buffer.active,o=[];for(let y=Math.max(0,b.baseY+b.cursorY-60);y<=b.baseY+b.cursorY;y++){const l=b.getLine(y);if(l)l.isWrapped&&o.length?o[o.length-1]+=l.translateToString(true):o.push(l.translateToString(true))}return o.join('\n')},hasSel:()=>!!S.get(cur)?.t.hasSelection(),refit:()=>S.get(cur)?.fit.fit(),onSession,onOut,onBanner:({sid,text})=>S.get(sid)?.t.write(text.split('\r\n').map(plain).join('\r\n')+'\r\n'),active:()=>[...S.values()].filter(s=>s.state==='open').length};
 })();

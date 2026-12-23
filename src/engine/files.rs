@@ -1,12 +1,12 @@
-//! Un'unica vista sui file, locali o su SFTP.
-use super::{book::Device, ssh, Core, Res};
+//! Un'unica vista sui file: locali, SFTP o condivisioni SMB.
+use super::{book::Device, smb, ssh, Core, Res};
 use russh_sftp::client::{error::Error as SErr, SftpSession};
 use russh_sftp::protocol::{FileAttributes, OpenFlags, StatusCode};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
 pub struct Remote {
     pub conn: Arc<ssh::Conn>,
@@ -18,6 +18,7 @@ pub struct Remote {
 pub enum Fs {
     Local,
     Sftp(Arc<Remote>),
+    Smb(Arc<smb::Smb>),
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -65,8 +66,11 @@ pub fn ioerr(e: std::io::Error) -> String {
 /// `dev` assente significa questo computer.
 pub async fn get(core: &Arc<Core>, dev: Option<&Device>) -> Res<Fs> {
     let Some(d) = dev else { return Ok(Fs::Local) };
+    if d.proto == "smb" || d.via == "smb" {
+        return Ok(Fs::Smb(smb::connect(core, d).await?));
+    }
     if d.proto != "ssh" {
-        return Err("Per ora i file si aprono solo su apparecchi con SSH (SFTP).".into());
+        return Err("I file si aprono su apparecchi con SSH (SFTP) o condivisioni Windows (SMB).".into());
     }
     let mut g = core.sftp.lock().await;
     if let Some(r) = g.get(&d.id) {
@@ -149,21 +153,62 @@ pub fn check_new_name(n: &str) -> Res<()> {
     Ok(())
 }
 
-pub type Reader = Box<dyn AsyncRead + Send + Unpin>;
-pub type Writer = Box<dyn AsyncWrite + Send + Unpin>;
+pub enum Reader {
+    Io(Box<dyn AsyncRead + Send + Unpin>, Vec<u8>),
+    Smb(Box<smb2::FileDownload<'static>>),
+}
+
+impl Reader {
+    /// Il prossimo pezzo, `None` alla fine.
+    pub async fn next(&mut self) -> Res<Option<Vec<u8>>> {
+        match self {
+            Reader::Io(r, buf) => {
+                let n = r.read(buf).await.map_err(ioerr)?;
+                Ok((n > 0).then(|| buf[..n].to_vec()))
+            }
+            Reader::Smb(d) => match d.next_chunk().await {
+                None => Ok(None),
+                Some(c) => c.map(Some).map_err(smb::err),
+            },
+        }
+    }
+}
+
+pub enum Writer {
+    Io(Box<dyn AsyncWrite + Send + Unpin>),
+    Smb(Box<smb2::FileWriter>),
+}
+
+impl Writer {
+    pub async fn write(&mut self, d: &[u8]) -> Res<()> {
+        match self {
+            Writer::Io(w) => w.write_all(d).await.map_err(ioerr),
+            Writer::Smb(w) => w.write_chunk(d).await.map_err(smb::err),
+        }
+    }
+    pub async fn finish(self) -> Res<()> {
+        match self {
+            Writer::Io(mut w) => {
+                w.flush().await.map_err(ioerr)?;
+                w.shutdown().await.map_err(ioerr)
+            }
+            Writer::Smb(w) => w.finish().await.map(|_| ()).map_err(smb::err),
+        }
+    }
+}
 
 impl Fs {
     pub fn join(&self, dir: &str, name: &str) -> String {
         match self {
             Fs::Local => Path::new(dir).join(name).to_string_lossy().into_owned(),
-            Fs::Sftp(_) => format!("{}/{name}", dir.trim_end_matches('/')),
+            _ => format!("{}/{name}", dir.trim_end_matches('/')),
         }
     }
 
     pub fn parent(&self, p: &str) -> Option<String> {
         match self {
             Fs::Local => Path::new(p).parent().map(|x| x.to_string_lossy().into_owned()).filter(|x| !x.is_empty()),
-            Fs::Sftp(_) => {
+            _ => {
                 let t = p.trim_end_matches('/');
                 t.rfind('/').map(|i| if i == 0 { "/".into() } else { t[..i].to_string() })
             }
@@ -208,6 +253,11 @@ impl Fs {
                 }
                 (p, v)
             }
+            Fs::Smb(r) => {
+                let p = smb::clean(path);
+                let v = r.list(&p).await?;
+                (p, v)
+            }
         };
         entries.sort_by_cached_key(|e| (!e.dir, e.name.to_lowercase()));
         Ok(Listing { parent: self.parent(&path), path, entries })
@@ -235,6 +285,7 @@ impl Fs {
                 Err(SErr::Status(s)) if s.status_code == StatusCode::NoSuchFile => Ok(None),
                 Err(e) => Err(serr(e)),
             },
+            Fs::Smb(r) => r.stat(p).await,
         }
     }
 
@@ -242,6 +293,7 @@ impl Fs {
         match self {
             Fs::Local => tokio::fs::create_dir(p).await.map_err(ioerr),
             Fs::Sftp(r) => r.s.create_dir(p).await.map_err(serr),
+            Fs::Smb(r) => r.mkdir(p).await,
         }
     }
 
@@ -252,6 +304,7 @@ impl Fs {
         match self {
             Fs::Local => tokio::fs::rename(a, b).await.map_err(ioerr),
             Fs::Sftp(r) => r.s.rename(a, b).await.map_err(serr),
+            Fs::Smb(r) => r.rename(a, b, false).await,
         }
     }
 
@@ -270,6 +323,7 @@ impl Fs {
                 r.s.remove_file(to).await.map_err(serr)?;
                 r.s.rename(tmp, to).await.map_err(serr)
             }
+            Fs::Smb(r) => r.rename(tmp, to, true).await,
         }
     }
 
@@ -307,6 +361,33 @@ impl Fs {
                 }
                 Ok(())
             }
+            Fs::Smb(r) => {
+                let e = r.stat(p).await?.ok_or("Il file o la cartella non esiste.")?;
+                if e.link || !e.dir {
+                    return r.remove(p, if e.link { 2 } else { 0 }).await;
+                }
+                if smb::split(p).1.is_empty() {
+                    return Err("Una condivisione non si elimina da qui.".into());
+                }
+                let (mut todo, mut dirs) = (vec![p.to_string()], vec![]);
+                while let Some(d) = todo.pop() {
+                    for e in r.list(&d).await? {
+                        let q = self.join(&d, &e.name);
+                        if e.link {
+                            r.remove(&q, 2).await?
+                        } else if e.dir {
+                            todo.push(q)
+                        } else {
+                            r.remove(&q, 0).await?
+                        }
+                    }
+                    dirs.push(d);
+                }
+                for d in dirs.iter().rev() {
+                    r.remove(d, 1).await?;
+                }
+                Ok(())
+            }
         }
     }
 
@@ -314,12 +395,13 @@ impl Fs {
         match self {
             Fs::Local => drop(tokio::fs::remove_file(p).await),
             Fs::Sftp(r) => drop(r.s.remove_file(p).await),
+            Fs::Smb(r) => drop(r.remove(p, 0).await),
         }
     }
 
     pub async fn chmod(&self, p: &str, mode: u32) -> Res<()> {
         match self {
-            Fs::Local => Err("I permessi si cambiano solo sugli apparecchi.".into()),
+            Fs::Local | Fs::Smb(_) => Err("I permessi si cambiano solo sugli apparecchi collegati con SSH.".into()),
             Fs::Sftp(r) => {
                 let mut a = FileAttributes::empty();
                 a.permissions = Some(mode & 0o7777);
@@ -330,15 +412,17 @@ impl Fs {
 
     pub async fn reader(&self, p: &str) -> Res<Reader> {
         Ok(match self {
-            Fs::Local => Box::new(tokio::fs::File::open(p).await.map_err(ioerr)?),
-            Fs::Sftp(r) => Box::new(r.s.open(p).await.map_err(serr)?),
+            Fs::Local => Reader::Io(Box::new(tokio::fs::File::open(p).await.map_err(ioerr)?), vec![0; 256 << 10]),
+            Fs::Sftp(r) => Reader::Io(Box::new(r.s.open(p).await.map_err(serr)?), vec![0; 256 << 10]),
+            Fs::Smb(r) => Reader::Smb(Box::new(r.open(p).await?)),
         })
     }
 
     pub async fn writer(&self, p: &str) -> Res<Writer> {
         Ok(match self {
-            Fs::Local => Box::new(tokio::fs::File::create(p).await.map_err(ioerr)?),
-            Fs::Sftp(r) => Box::new(r.s.open_with_flags(p, OpenFlags::CREATE | OpenFlags::TRUNCATE | OpenFlags::WRITE).await.map_err(serr)?),
+            Fs::Local => Writer::Io(Box::new(tokio::fs::File::create(p).await.map_err(ioerr)?)),
+            Fs::Sftp(r) => Writer::Io(Box::new(r.s.open_with_flags(p, OpenFlags::CREATE | OpenFlags::TRUNCATE | OpenFlags::WRITE).await.map_err(serr)?)),
+            Fs::Smb(r) => Writer::Smb(Box::new(r.create(p).await?)),
         })
     }
 
@@ -358,16 +442,27 @@ impl Fs {
                 a.atime = a.mtime;
                 let _ = r.s.set_metadata(p, a).await;
             }
+            Fs::Smb(r) => r.set_time(p, secs).await,
         }
+    }
+
+    /// Legge al massimo `max` byte; il secondo valore dice se il file era più lungo.
+    pub async fn read(&self, p: &str, max: usize) -> Res<(Vec<u8>, bool)> {
+        let mut r = self.reader(p).await?;
+        let mut v = vec![];
+        while let Some(c) = r.next().await? {
+            v.extend(c);
+            if v.len() > max {
+                v.truncate(max);
+                return Ok((v, true));
+            }
+        }
+        Ok((v, false))
     }
 
     /// Prime parti di un file, per F3.
     pub async fn peek(&self, p: &str) -> Res<(String, bool)> {
-        const MAX: u64 = 256 * 1024;
-        let mut v = vec![];
-        self.reader(p).await?.take(MAX + 1).read_to_end(&mut v).await.map_err(ioerr)?;
-        let cut = v.len() as u64 > MAX;
-        v.truncate(MAX as usize);
+        let (v, cut) = self.read(p, 256 << 10).await?;
         if v.iter().take(8000).any(|&b| b == 0) {
             return Err("È un file binario: copialo con F5 e aprilo con il suo programma.".into());
         }

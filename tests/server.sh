@@ -1,8 +1,8 @@
 #!/bin/bash
-# Avvia i server del collaudo (Ubuntu, come root): openssh-server, telnetd, socat, putty-tools.
+# Avvia i server del collaudo (Ubuntu, come root): openssh-server, telnetd, socat, putty-tools, samba.
 # Uso: SUM_TEST=/tmp/sum-test tests/server.sh && SUM_TEST=/tmp/sum-test cargo test
 set -e
-T=${SUM_TEST:-/tmp/sum-test}; pkill -f "$T" 2>/dev/null || true; rm -rf "$T"; mkdir -p "$T/chiavi" /run/sshd
+T=${SUM_TEST:-/tmp/sum-test}; for k in "^(sshd:|/usr/sbin/sshd|smbd|socat).*$T" "^socat TCP-LISTEN:232[34]"; do pkill -f "$k" || true; done; rm -rf "$T"; mkdir -p "$T/chiavi" /run/sshd
 id prova &>/dev/null || useradd -m -s /bin/bash prova; echo prova:segreta1 | chpasswd
 K=$T/chiavi
 ssh-keygen -qt ed25519 -N '' -f $K/ed; ssh-keygen -qt ed25519 -N frase -f $K/ed_cifrata; ssh-keygen -qt rsa -b 2048 -m PEM -N '' -f $K/rsa
@@ -21,4 +21,32 @@ D=$(ls /usr/sbin/telnetd /usr/sbin/in.telnetd /usr/libexec/telnetd 2>/dev/null |
 setsid socat TCP-LISTEN:2323,reuseaddr,fork EXEC:"$D",nofork </dev/null &>$T/tn.log &
 setsid socat TCP-LISTEN:2324,reuseaddr,fork EXEC:cat </dev/null &>/dev/null &
 setsid socat PTY,raw,echo=0,link=$T/ttyA,mode=666 EXEC:cat </dev/null &>/dev/null &
+# Samba: una condivisione scrivibile e una in sola lettura
+mkdir -p $T/smb/{stato,Film,Sola}; echo ciao > $T/smb/Sola/leggi.txt; chown -R prova $T/smb/Film; chmod 755 $T $T/smb
+cat > $T/smb.conf <<F
+[global]
+smb ports = 4450
+bind interfaces only = yes
+interfaces = lo
+private dir = $T/smb/stato
+lock directory = $T/smb/stato
+state directory = $T/smb/stato
+cache directory = $T/smb/stato
+pid directory = $T/smb/stato
+ncalrpc dir = $T/smb/stato/rpc
+log file = $T/smb.log
+map to guest = never
+server min protocol = SMB2_10
+unix extensions = no
+[Film]
+path = $T/smb/Film
+read only = no
+follow symlinks = yes
+wide links = yes
+[Sola]
+path = $T/smb/Sola
+read only = yes
+F
+printf 'segreta1\nsegreta1\n' | smbpasswd -c $T/smb.conf -s -a prova >/dev/null
+setsid smbd -s $T/smb.conf -D </dev/null &>$T/smbd.out
 sleep 1; echo pronto

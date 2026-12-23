@@ -1,5 +1,16 @@
 # Novità
 
+## 0.3.0 (23 dicembre 2026)
+
+- **Condivisioni Windows (SMB 2 e 3)** nei due pannelli, da sole o accanto a SSH sullo stesso apparecchio, come nei NAS.
+- **Modifica diretta** dei file con F4. La versione di prima resta tra le copie e il programma avvisa se il file è cambiato nel frattempo. I permessi passano a F10.
+- **File accanto al terminale**: stesso apparecchio, e il pannello segue la cartella in cui ti trovi.
+- **Comandi pronti** per ogni apparecchio, con conferma per quelli delicati.
+- **Quadro di controllo**: spie, lancette per carico, memoria e temperatura, spazio sui dischi e avviso quando un apparecchio non risponde.
+- **Copie delle configurazioni**, a mano o periodiche, con confronto tra versioni e ripristino.
+- **Assistente con IA locale**: Strata, Basalt, Ollama, LM Studio o servizi compatibili. Spento all'inizio; spiega e propone, non esegue.
+- **Quattro monitor** (avorio, nero, legno, arancio): si cambiano con la targhetta sul monitor. Suoni e schermo curvo si accendono da Opzioni.
+
 ## 0.2.1 (22 dicembre 2026)
 
 - **Caratteri ad alta definizione** nel terminale. Il nuovo pulsante *Carattere* sul monitor passa da *Nitido* a *Pixel* (quello di prima) e *3270*, ispirato ai terminali dei mainframe.

@@ -19,6 +19,7 @@
     <button data-go="rete"><i data-ic="net"></i>Rete</button>
     <button data-go="terminale"><i data-ic="term"></i>Terminale</button>
     <button data-go="file"><i data-ic="cab"></i>File</button>
+    <button data-go="quadro" id="b-qua"><i data-ic="gauge"></i>Quadro</button>
     <button id="b-opt"><i data-ic="opt"></i>Opzioni</button>
     <button id="b-upd" hidden></button>
     <form id="quick"><label for="addr">Collegati a</label><input id="addr" placeholder="ssh://utente@192.168.1.20" spellcheck="false" autocomplete="off"><button>Vai</button></form>
@@ -31,12 +32,13 @@
     </section>
 
     <section id="terminale">
-      <div id="tapes" role="tablist" aria-label="Sessioni"></div>
+      <div class="mon">
+      <div class="tbar"><div id="tapes" role="tablist" aria-label="Sessioni"></div><div id="docks" role="group" aria-label="Pannello laterale"><button data-dock="file">File</button><button data-dock="cmd">Comandi</button><button data-dock="ia">Assistente</button></div></div>
       <div class="crt">
         <div class="vents" aria-hidden="true"></div>
         <div class="well"><div class="tube"><div id="screens"></div><p id="noterm">Nessuna sessione aperta.<br>Scegli un apparecchio nella sezione Rete, oppure scrivi un indirizzo in alto.</p><div class="glass" aria-hidden="true"></div></div></div>
         <div class="chin">
-          <div class="badge"><i data-ic="logo"></i><span>Sum Connex</span></div>
+          <button class="badge" id="case" title="Cambia monitor"><i data-ic="logo"></i><span>Sum Connex</span></button>
           <div class="leds" aria-hidden="true"><span id="l-on">LINEA</span><span id="l-tx">TX</span><span id="l-rx">RX</span></div>
           <div class="car"><span id="car-l">Carattere</span><button id="car" aria-labelledby="car-l car"></button></div>
           <div class="phos" role="group" aria-label="Fosfori">
@@ -47,7 +49,11 @@
           <label class="knob">Testo<input type="range" id="size" min="16" max="36" value="24"></label>
         </div>
       </div>
+      </div>
+      <aside id="dock" hidden></aside>
     </section>
+
+    <section id="quadro" class="desk"></section>
 
     <section id="file" class="desk">
       <div class="panes"><div class="win pane" id="p0"></div><div class="win pane" id="p1"></div></div>
@@ -57,6 +63,7 @@
   </main>
   <footer class="status"><span id="st1" role="status"></span><span id="st2"></span><span id="clock"></span></footer>
 </div>
+<dialog id="ed"></dialog>
 <dialog id="dlg"></dialog>
 <script src="vendor/xterm.js"></script>
 <script src="vendor/addon-fit.js"></script>
@@ -64,10 +71,17 @@
 <script src="demo.js"></script>
 <script src="backend.js"></script>
 <script src="dialogs.js"></script>
+<script src="aspetto.js"></script>
 <script src="opzioni.js"></script>
+<script src="copie.js"></script>
+<script src="comandi.js"></script>
 <script src="rete.js"></script>
 <script src="terminale.js"></script>
+<script src="editor.js"></script>
 <script src="file.js"></script>
+<script src="assistente.js"></script>
+<script src="dock.js"></script>
+<script src="quadro.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

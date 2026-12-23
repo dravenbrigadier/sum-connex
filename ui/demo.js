@@ -1,15 +1,15 @@
 // Motore simulato: stessi comandi del motore Rust, dati inventati.
 // Serve per provare l'interfaccia nel browser e per le schermate del progetto.
 const Demo=(()=>{
-const Dv=(group,icon,name,host,proto,port,x={})=>({id:name.toLowerCase().replace(/\W/g,''),group,icon,name,host,proto,port,user:'',key_path:'',legacy:false,web:'',notes:'',baud:115200,bits:8,parity:'none',stop:1,flow:'none',phosphor:'',...x});
+const Dv=(group,icon,name,host,proto,port,x={})=>({id:name.toLowerCase().replace(/\W/g,''),group,icon,name,host,proto,port,user:'',key_path:'',legacy:false,smb:false,smb_user:'',via:'',commands:[],watch:false,backup:[],backup_days:0,web:'',notes:'',baud:115200,bits:8,parity:'none',stop:1,flow:'none',phosphor:'',...x});
 let devices=[
  Dv('Infrastruttura','router','Router','192.168.1.1','web',0,{web:'https://192.168.1.1',notes:'Router fibra'}),
  Dv('Infrastruttura','sw','Switch rack','192.168.1.2','telnet',23,{legacy:true,phosphor:'ambra',web:'http://192.168.1.2',notes:'Switch gestito 16 porte'}),
  Dv('Infrastruttura','ser','Console COM3','COM3','serial',0,{notes:'Cavo USB nel rack'}),
- Dv('Computer e archivi','nas','NAS','192.168.1.20','ssh',22,{user:'admin',web:'https://192.168.1.20:5001',notes:'NAS a 5 dischi'}),
- Dv('Computer e archivi','pi','Raspberry','192.168.1.40','ssh',22,{user:'pi',notes:'Mini computer Linux'}),
- Dv('Casa','home','Domotica','192.168.1.50','ssh',22,{user:'root',web:'http://192.168.1.50:8123',notes:'Centralina domotica'}),
- Dv('Casa','prt','Stampante','192.168.1.60','web',0,{web:'http://192.168.1.60'}),
+ Dv('Computer e archivi','nas','NAS','192.168.1.20','ssh',22,{user:'admin',smb:true,watch:true,commands:[{name:'Spazio su disco',text:'df -h',confirm:false},{name:'Stato dei dischi',text:'cat /proc/mdstat',confirm:false},{name:'Riavvia',text:'sudo reboot',confirm:true}],backup:['/config.json'],backup_days:7,web:'https://192.168.1.20:5001',notes:'NAS a 5 dischi'}),
+ Dv('Computer e archivi','pi','Raspberry','192.168.1.40','ssh',22,{user:'pi',watch:true,notes:'Mini computer Linux'}),
+ Dv('Casa','home','Domotica','192.168.1.50','ssh',22,{user:'root',watch:true,web:'http://192.168.1.50:8123',notes:'Centralina domotica'}),
+ Dv('Casa','prt','Stampante','192.168.1.60','web',0,{watch:true,web:'http://192.168.1.60'}),
  Dv('Casa','cam','Telecamera','192.168.1.70','web',0,{web:'http://192.168.1.70'})
 ];
 const G='\x1b[92m',Y='\x1b[93m',C='\x1b[96m',D='\x1b[2m',B='\x1b[1m',R='\x1b[0m';
@@ -39,6 +39,7 @@ const out=(sid,t)=>on('out',{sid,b64:b64(t)});
 const T=d=>{const[g,m,a]=d.split('/');return Date.UTC(2000+ +a,m-1,g,9,30)/1e3};
 const fsOf=d=>FS[d?d.id:'locale']||(FS[d.id]={'/':[]});
 const abs=(d,p)=>!p?'/':d?p.replace(/\/?$/,'/'):p.replace('C:\\Casa','').replace(/\\/g,'/').replace(/\/?$/,'/');
+const V=[{time:T('07/12/26'),size:310,sha:'a',why:'copia'},{time:T('20/12/26'),size:334,sha:'b',why:'copia'}],VT={a:'{\n  "nome": "nas",\n  "rete": "bond0",\n  "mtu": 1500\n}\n',b:'{\n  "nome": "nas",\n  "rete": "bond0",\n  "mtu": 9000,\n  "avvisi": true\n}\n'};let aiOn=false;const txt={};
 const show=(d,p)=>d?(p.replace(/\/$/,'')||'/'):('C:\\Casa'+p.replace(/\//g,'\\')).replace(/\\$/,'');
 const parse=(x,d)=>x.endsWith('/')?{name:x.slice(0,-1),dir:true,link:false,size:0,time:T('21/12/26'),mode:d?'rwxr-xr-x':'D'}:(m=>({name:m[1],dir:false,link:false,size:m[2]*1024,time:T(m[3]),mode:d?'rw-r--r--':'A'}))(x.match(/^(.*) (\d+)\|(.*)$/));
 const name=x=>x.endsWith('/')?x.slice(0,-1):x.replace(/ \d+\|.*$/,'');
@@ -59,6 +60,11 @@ const cmd={
  fs_rename:({device,dir,from,to})=>{const F=fsOf(device),p=abs(device,dir);F[p]=F[p].map(x=>name(x)===from?x.replace(from,to):x);if(F[p+from+'/']){F[p+to+'/']=F[p+from+'/'];delete F[p+from+'/']}},
  fs_delete:({device,dir,names})=>{const F=fsOf(device),p=abs(device,dir);F[p]=F[p].filter(x=>!names.includes(name(x)))},
  fs_peek:({name:n})=>['Contenuto simulato di '+n+'.\n\nNel programma vero qui si legge il file.',false],
+ edit_open:({device,dir,name:n})=>{const k=(device?.id||'')+dir+n;return[dir.replace(/[\\/]$/,'')+(device?'/':'\\')+n,{text:txt[k]??=VT.b,crlf:false,bom:false,sha:'x'}]},
+ edit_save:()=>'x',copies_list:({id})=>id==='nas'?[{path:'/config.json',checked:V[1].time,versions:V}]:[],copies_read:({sha})=>({text:VT[sha]}),copies_run:()=>[0,1,[]],copies_due:()=>[],
+ probe:async({device:d})=>{await wait(200+Math.random()*300);const r=(a,b)=>a+Math.random()*b,o={id:d.id,up:d.id!=='stampante',ms:Math.round(r(1,6)),time:0,load:null,cores:4,mem:null,temp:null,uptime:null,disks:[],note:''};if(d.proto!=='ssh')return o;const n=d.id==='nas';return{...o,load:r(n?.9:.3,.5),mem:r(n?46:31,4),temp:r(n?38:47,2),uptime:n?3571200:86400*9,disks:n?[{name:'/volume1',total:14.4e12,used:9.1e12},{name:'/volume2',total:3.6e12,used:3.4e12}]:[{name:'/',total:62e9,used:21e9}]}},
+ ai_find:()=>({on:aiOn,url:'',model:'',key:false,found:[{name:'Strata',url:'http://127.0.0.1:8080',models:['qwen4']},{name:'Ollama',url:'http://127.0.0.1:11434',models:['qwen:8b']}]}),ai_set:({on:o})=>{aiOn=o},
+ ai_ask:async({id})=>{on('ai',{id,from:'Strata, qwen4 (simulato)'});for(const w of 'Il volume **/volume2** è quasi pieno: restano circa 200 GB. Per vedere quali cartelle occupano di più:\n```\ndu -xh --max-depth=1 /volume2 | sort -h | tail\n```\nIl comando legge soltanto. Se trovi vecchie copie che non servono, valuta tu che cosa togliere.'.split(/(?<= )/)){await wait(25);on('ai',{id,delta:w})}},
  copy:({from,dir,names,to,to_dir,toDir,dest,mv})=>{const id=job++,A=fsOf(from),B=fsOf(to),a=abs(from,dir),b=abs(to,toDir),L=A[a].filter(x=>names.includes(name(x))),total=L.reduce((s,x)=>s+(parse(x).size||0),0)||1;
   setTimeout(async()=>{on('job',{id,title:names[0],dest,state:'wait'});for(let k=0;k<20;k++){await wait(70);on('job',{id,state:'run',done:total*k/20,total,speed:48e6})}
    for(const x of L){if(!B[b].some(y=>name(y)===name(x)))B[b].push(x);if(x.endsWith('/'))B[b+x]??=[...(A[a+x]||[])]}if(mv)A[a]=A[a].filter(x=>!L.includes(x));on('job',{id,state:'done',text:'Fatto',done:total,total})});return id},

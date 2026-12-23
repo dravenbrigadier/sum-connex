@@ -1,11 +1,15 @@
 //! Sessioni, file e schedario. L'interfaccia riceve eventi tramite [`Ui`] e risponde
 //! alle domande (password, chiavi host) con [`Core::answer`].
+pub mod ai;
 pub mod book;
+pub mod copies;
 pub mod files;
+pub mod monitor;
 pub mod scan;
 pub mod secrets;
 pub mod serial;
 pub mod session;
+pub mod smb;
 pub mod ssh;
 pub mod telnet;
 pub mod transfer;
@@ -35,7 +39,13 @@ pub struct Core {
     pub sessions: Mutex<HashMap<u32, session::Handle>>,
     pub ssh: Mutex<HashMap<String, Arc<ssh::Slot>>>,
     pub sftp: tokio::sync::Mutex<HashMap<String, Arc<files::Remote>>>,
+    pub smb: tokio::sync::Mutex<HashMap<String, Arc<smb::Smb>>>,
     pub jobs: transfer::Jobs,
+    pub quiet: ssh::Quiet,
+    /// Connessioni tenute aperte dal quadro di controllo
+    pub watched: Mutex<HashMap<String, Arc<ssh::Conn>>>,
+    pub copies: tokio::sync::Mutex<()>,
+    pub ai_stop: std::sync::atomic::AtomicU64,
 }
 
 impl Core {
@@ -49,7 +59,12 @@ impl Core {
             sessions: Default::default(),
             ssh: Default::default(),
             sftp: Default::default(),
+            smb: Default::default(),
             jobs: Default::default(),
+            quiet: Default::default(),
+            watched: Default::default(),
+            copies: Default::default(),
+            ai_stop: Default::default(),
         }))
     }
 

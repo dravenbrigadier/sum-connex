@@ -5,7 +5,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::Value;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
-use sumconnex::engine::{book::Device, files, scan, secrets::Secrets, session, ssh, transfer, Core, Ui};
+use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, session, ssh, transfer, Core, Ui};
 
 type Reply = Box<dyn Fn(&Value) -> Option<Vec<String>> + Send + Sync>;
 #[derive(Clone)]
@@ -334,4 +334,209 @@ fn schedario_su_disco() {
     let b = sumconnex::engine::book::Book::open(d.path().into()).unwrap();
     assert_eq!(b.devices(), [dev("a", "ssh", 2)]);
     assert!(scan::parse("10.0.0.0/24").is_ok());
+}
+
+fn smb() -> Device {
+    Device { proto: "smb".into(), ..dev("nas", "smb", 4450) }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn smb_condivisioni() {
+    let (c, f, dir) = setup(true, std_reply);
+    let d = smb();
+    let r = files::get(&c, Some(&d)).await.unwrap();
+    let root = r.list("").await.unwrap();
+    assert_eq!((root.path.as_str(), root.parent.is_none()), ("/", true));
+    assert_eq!(root.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["Film", "Sola"]);
+    assert!(r.mkdir("/nuova").await.is_err() && r.delete("/Film").await.is_err());
+    // La password salvata vale per la volta dopo
+    c.smb.lock().await.clear();
+    files::get(&c, Some(&d)).await.unwrap();
+    assert_eq!(f.count("password"), 1);
+
+    let base = format!("/Film/prova-{}", std::process::id());
+    r.mkdir(&base).await.unwrap();
+    assert_eq!(r.list(&base).await.unwrap().parent.as_deref(), Some("/Film"));
+    let src = dir.path().join("Però è");
+    std::fs::create_dir_all(src.join("vuota")).unwrap();
+    let big: Vec<u8> = (0..60_000_000u32).map(|i| (i.wrapping_mul(2654435761) >> 24) as u8).collect();
+    std::fs::write(src.join("grande.bin"), &big).unwrap();
+    std::fs::write(src.join("nota.txt"), "ciao\n").unwrap();
+    std::fs::write(src.join("zero"), "").unwrap();
+    let t0 = Instant::now();
+    let j = transfer::start(&c, files::Fs::Local, vec![src.to_string_lossy().into()], r.clone(), base.clone(), "".into(), false);
+    assert_eq!(f.job(j).await, ("done".into(), "Fatto".into()));
+    println!("SMB invio 60 MB: {:?}", t0.elapsed());
+    let back = dir.path().join("ritorno");
+    std::fs::create_dir(&back).unwrap();
+    let rp = r.join(&base, "Però è");
+    let t0 = Instant::now();
+    let j = transfer::start(&c, r.clone(), vec![rp.clone()], files::Fs::Local, back.to_string_lossy().into(), "".into(), false);
+    assert_eq!(f.job(j).await.0, "done");
+    println!("SMB ricezione 60 MB: {:?}", t0.elapsed());
+    let b = back.join("Però è");
+    assert!(std::fs::read(b.join("grande.bin")).unwrap() == big && b.join("vuota").is_dir());
+    assert_eq!(std::fs::metadata(b.join("zero")).unwrap().len(), 0);
+    let secs = |p: std::path::PathBuf| std::fs::metadata(p).unwrap().modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    assert_eq!(secs(b.join("nota.txt")), secs(src.join("nota.txt")));
+
+    // Sostituzione, da SSH a SMB, annullamento senza resti
+    std::fs::write(src.join("nota.txt"), "nuova\n").unwrap();
+    let j = transfer::start(&c, files::Fs::Local, vec![src.join("nota.txt").to_string_lossy().into()], r.clone(), rp.clone(), "".into(), false);
+    assert_eq!(f.job(j).await.0, "done");
+    assert_eq!(r.peek(&r.join(&rp, "nota.txt")).await.unwrap().0, "nuova\n");
+    let s = files::get(&c, Some(&dev("ssh", "ssh", 2201))).await.unwrap();
+    let j = transfer::start(&c, s, vec!["/etc/passwd".into()], r.clone(), base.clone(), "".into(), false);
+    assert_eq!(f.job(j).await.0, "done");
+    assert_eq!(r.read(&r.join(&base, "passwd"), 1 << 20).await.unwrap().0, std::fs::read("/etc/passwd").unwrap());
+    let n = r.list(&base).await.unwrap().entries.len();
+    let j = transfer::start(&c, files::Fs::Local, vec![src.join("grande.bin").to_string_lossy().into()], r.clone(), base.clone(), "".into(), false);
+    tokio::time::sleep(Duration::from_millis(40)).await;
+    transfer::cancel(&c, j);
+    assert_eq!(f.job(j).await.0, "stopped");
+    assert_eq!(r.list(&base).await.unwrap().entries.len(), n);
+
+    // Rinomina che non copre, sola lettura, collegamenti rispettati
+    assert!(r.rename(&r.join(&rp, "nota.txt"), &r.join(&rp, "zero")).await.is_err());
+    let e = r.mkdir("/Sola/x").await.unwrap_err();
+    assert!(e.contains("Permesso"), "{e}");
+    let safe = dir.path().join("intoccabile");
+    std::fs::create_dir(&safe).unwrap();
+    std::fs::write(safe.join("f"), "x").unwrap();
+    r.delete(&base).await.unwrap();
+    assert!(r.stat(&base).await.unwrap().is_none() && safe.join("f").exists());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn smb_password_sbagliata() {
+    let (c, f, _d) = setup(true, |v| if v["retry"] == true { None } else { Some(vec!["errata".into(), "save".into()]) });
+    let e = files::get(&c, Some(&smb())).await.err().unwrap();
+    assert!(e.contains("annullato"), "{e}");
+    assert_eq!(f.count("password"), 2);
+    assert!(c.secrets.get("smb:nas").is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn modifica_diretta_e_copie() {
+    let (c, _f, _d) = setup(true, std_reply);
+    let mut d = dev("rasp", "ssh", 2201);
+    let r = files::get(&c, Some(&d)).await.unwrap();
+    let home = r.list("").await.unwrap().path;
+    let p = r.join(&home, &format!("conf-{}.txt", std::process::id()));
+    let mut w = r.writer(&p).await.unwrap();
+    w.write(b"uno\r\ndue\r\n").await.unwrap();
+    w.finish().await.unwrap();
+    r.chmod(&p, 0o600).await.unwrap();
+    let old = r.read(&p, 1 << 20).await.unwrap().0;
+    let t = copies::to_text(&old).unwrap();
+    let new = copies::from_text(&(t.text + "tre\n"), t.crlf, t.bom);
+    let s = copies::save(&c, Some(&d), &p, &new, Some(&copies::sha(&old))).await.unwrap();
+    assert_eq!(r.read(&p, 100).await.unwrap().0, b"uno\r\ndue\r\ntre\r\n");
+    assert_eq!(r.stat(&p).await.unwrap().unwrap().mode, "rw-------", "i permessi non cambiano");
+    // Qualcun altro lo cambia nel frattempo
+    let mut w = r.writer(&p).await.unwrap();
+    w.write(b"altro").await.unwrap();
+    w.finish().await.unwrap();
+    assert_eq!(copies::save(&c, Some(&d), &p, b"mio", Some(&s)).await.unwrap_err(), "CAMBIATO");
+    assert_eq!(r.read(&p, 100).await.unwrap().0, b"altro");
+    // La versione di prima è conservata
+    let v = copies::list(&c, "rasp");
+    assert_eq!(copies::read(&c, "rasp", &p, &v[0].versions[0].sha).unwrap(), old);
+
+    d.backup = vec![p.clone(), "!echo configurazione".into(), "/non/esiste".into(), "/etc/ssh".into()];
+    d.backup_days = 1;
+    c.book.put(d.clone()).unwrap();
+    assert_eq!(copies::due(&c).len(), 1);
+    let (n, seen, bad) = copies::run(&c, &d, true).await.unwrap();
+    assert!(n >= 3 && seen == n && bad.iter().any(|b| b.starts_with("/non/esiste")), "{n} {seen} {bad:?}");
+    assert_eq!(copies::run(&c, &d, true).await.unwrap().0, 0, "nulla di nuovo, nessuna versione in più");
+    assert!(copies::due(&c).is_empty());
+    assert!(copies::read(&c, "rasp", &p, "../../schedario.json").is_err());
+    r.delete(&p).await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn quadro_senza_disturbare() {
+    let (c, f, _d) = setup(true, std_reply);
+    let d = dev("q", "ssh", 2201);
+    // Mai collegato prima: niente domande, niente tentativi ripetuti
+    let p = monitor::probe(&c, &d).await;
+    assert!(p.up && p.load.is_none() && p.note.contains("primo collegamento"), "{p:?}");
+    assert_eq!(f.count("hostkey") + f.count("password"), 0);
+    // Dopo un collegamento a mano con password ricordata funziona da solo
+    drop(ssh::connect(&c, &d).await.unwrap());
+    let p = monitor::probe(&c, &d).await;
+    println!("{p:?}");
+    assert!(p.up && p.load.is_some() && p.mem.is_some() && p.cores.unwrap() > 0 && p.note.is_empty());
+    // Password salvata sbagliata: un solo tentativo, poi si ferma e non la cancella
+    let (c, f, _d) = setup(true, std_reply);
+    drop(ssh::connect(&c, &d).await.unwrap());
+    c.secrets.set("pw:q", "sbagliata").unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let t = Instant::now();
+    assert!(!monitor::probe(&c, &d).await.note.is_empty());
+    let first = t.elapsed();
+    let t = Instant::now();
+    assert!(!monitor::probe(&c, &d).await.note.is_empty());
+    assert!(t.elapsed() < first / 4, "non deve riprovare l'accesso");
+    assert_eq!(c.secrets.get("pw:q").as_deref(), Some("sbagliata"));
+    assert_eq!(f.count("password"), 1);
+    assert!(!monitor::probe(&c, &dev("spento", "ssh", 2299)).await.note.is_empty());
+}
+
+/// Un'IA finta che parla come Strata, Basalt e Ollama.
+fn fake_ai(kind: &'static str) -> (String, Arc<Mutex<Vec<String>>>) {
+    use std::io::{Read, Write};
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", l.local_addr().unwrap());
+    let log: Arc<Mutex<Vec<String>>> = Default::default();
+    let g = log.clone();
+    std::thread::spawn(move || {
+        for s in l.incoming() {
+            let mut s = s.unwrap();
+            let mut b = vec![0; 65536];
+            let mut n = s.read(&mut b).unwrap_or(0);
+            let head = String::from_utf8_lossy(&b[..n]).into_owned();
+            let len: usize = head.to_lowercase().split("content-length: ").nth(1).and_then(|x| x.split("\r\n").next()?.parse().ok()).unwrap_or(0);
+            let start = head.find("\r\n\r\n").unwrap() + 4;
+            while n < start + len {
+                n += s.read(&mut b[n..]).unwrap();
+            }
+            let q = String::from_utf8_lossy(&b[..n]).into_owned();
+            g.lock().unwrap().push(q.clone());
+            let (code, body) = if q.starts_with("GET /api/tags") {
+                if kind == "ollama" { (200, r#"{"models":[{"name":"qwen:8b"}]}"#.to_string()) } else { (404, String::new()) }
+            } else if q.starts_with("GET /v1/models") {
+                (200, r#"{"data":[{"id":"qwen4"}]}"#.into())
+            } else if q.starts_with("GET /health") {
+                (200, format!(r#"{{"engine":"{kind}","loaded":true}}"#))
+            } else if q.contains("reasoning_effort") && kind == "ollama" {
+                (400, r#"{"error":"non supportato"}"#.into())
+            } else {
+                let c = |t: &str| format!("data: {}\n\n", serde_json::json!({"choices":[{"delta":{"content":t}}]}));
+                (200, format!(": attesa\n\n{}{}{}data: [DONE]\n\n", c("<think>mh"), c("m</think>Prova "), c("```\ndf -h\n```")))
+            };
+            let _ = write!(s, "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+        }
+    });
+    (url, log)
+}
+
+#[test]
+fn assistente_locale() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let _g = rt.enter();
+    for (kind, name) in [("strata", "Strata"), ("basalt", "Basalt"), ("ollama", "Ollama")] {
+        let (c, f, _d) = setup(true, std_reply);
+        let (url, log) = fake_ai(kind);
+        c.book.set_options(|o| o.ai_url = url.clone()).unwrap();
+        c.secrets.set(ai::KEY, "chiave1").unwrap();
+        let s = ai::discover(&c);
+        assert_eq!(s[0].name, name);
+        ai::ask(&c, 7, &s[0], &s[0].models[0], "Che vuol dire?", "errore\npassword=abc123", "NAS").unwrap();
+        let t: String = f.log.lock().unwrap().iter().filter(|e| e.0 == "ai").map(|e| e.1["delta"].as_str().unwrap().to_string()).collect();
+        assert_eq!(t, "Prova ```\ndf -h\n```");
+        let q = log.lock().unwrap().join("");
+        assert!(!q.contains("abc123") && q.contains("chiave1"));
+    }
 }

@@ -1,11 +1,10 @@
 //! Coda dei trasferimenti: due alla volta, con conflitti, annullamento e verifica.
-use super::{files::{ioerr, safe_local_name, Fs}, Core, Res};
+use super::{files::{safe_local_name, Fs}, Core, Res};
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::Semaphore;
 
 pub struct Jobs {
@@ -175,21 +174,16 @@ impl Job {
     async fn pump(&self, from: &Fs, to: &Fs, a: &str, b: &str) -> Res<u64> {
         let mut rd = from.reader(a).await?;
         let mut wr = to.writer(b).await?;
-        let mut buf = vec![0u8; 256 * 1024];
         let mut n = 0u64;
         loop {
             self.check()?;
-            let k = rd.read(&mut buf).await.map_err(ioerr)?;
-            if k == 0 {
-                break;
-            }
-            wr.write_all(&buf[..k]).await.map_err(ioerr)?;
-            n += k as u64;
-            self.done.fetch_add(k as u64, Relaxed);
+            let Some(c) = rd.next().await? else { break };
+            wr.write(&c).await?;
+            n += c.len() as u64;
+            self.done.fetch_add(c.len() as u64, Relaxed);
             self.progress();
         }
-        wr.flush().await.map_err(ioerr)?;
-        wr.shutdown().await.map_err(ioerr)?;
+        wr.finish().await?;
         Ok(n)
     }
 
@@ -209,6 +203,7 @@ fn same_place(a: &Fs, b: &Fs) -> bool {
     match (a, b) {
         (Fs::Local, Fs::Local) => true,
         (Fs::Sftp(x), Fs::Sftp(y)) => Arc::ptr_eq(x, y),
+        (Fs::Smb(x), Fs::Smb(y)) => Arc::ptr_eq(x, y),
         _ => false,
     }
 }

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.1-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.2.1">
+  <img src="https://img.shields.io/badge/version-0.3.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.3.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -26,13 +26,15 @@
 ---
 
 > [!NOTE]
-> **Version 0.2.1.** SSH, Telnet, serial and TCP terminals, SFTP files, the address book and a simple network search work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
+> **Version 0.3.0.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 
 - **Terminal**: SSH, Telnet, serial and raw connections inside a 1970s/80s monitor with curved glass, scan lines and green, amber, white or colour phosphors.
 - **Files**: two panes side by side, this computer and the device, with early Windows style frames and icons. Copy, synchronise, queue.
 - **Network**: finds the devices that are on, recognises their services and suggests how to connect.
+- **Control panel**: gauges and lamps for load, memory, temperature and disks, with an alert when a device stops answering.
+- **Local AI assistant**: explains errors and suggests commands with Strata, Basalt, Ollama or LM Studio. It never runs anything, and nothing leaves your network.
 - **New and old together**: recent ciphers, post-quantum included, for up-to-date devices. Outdated protocols stay off and are enabled one device at a time.
 
 ## Screenshots
@@ -48,6 +50,10 @@ Demo images, in Italian: devices, addresses and files are made up.
 <td><img src="docs/screenshots/01-rete.jpg" alt="Network devices"></td>
 <td><img src="docs/screenshots/03-terminale-ambra.jpg" alt="Amber phosphor terminal"></td>
 </tr>
+<tr>
+<td><img src="docs/screenshots/06-quadro.jpg" alt="Control panel"></td>
+<td><img src="docs/screenshots/07-assistente.jpg" alt="Assistant beside the terminal"></td>
+</tr>
 </table>
 
 Opening `ui/index.html` in a browser starts a demo with simulated data.
@@ -58,19 +64,20 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 
 ## Features
 
-- **Terminal**: SSH-2 (password, OpenSSH and `.ppk` keys, two-step verification, post-quantum key exchange), Telnet, serial port and raw TCP; several sessions, 10,000 lines of scrollback, adjustable phosphor monitor.
-- **Files**: two panes, each on this computer or on an SFTP device, device-to-device copy, two transfers at a time, function keys and drag and drop. A file replaces the old one only once fully copied.
+- **Terminal**: SSH-2 (password, OpenSSH and `.ppk` keys, two-step verification, post-quantum key exchange), Telnet, serial port and raw TCP; several sessions, 10,000 lines of scrollback, adjustable phosphor monitor in four styles, files beside the terminal, ready-made commands per device.
+- **Files**: two panes, each on this computer or on a device over SFTP or SMB 2/3, device-to-device copy, two transfers at a time, function keys and drag and drop. A file replaces the old one only once fully copied. Direct editing keeps the previous version.
+- **Backups**: files, folders or command output, on a schedule, with comparison and restore. Stored unencrypted on the PC.
 - **Address book and network**: grouped devices, web panel shortcut, port search on a private network, only on request.
 - **Security**: secrets in Windows Credential Manager, connection blocked if a host key changes, outdated ciphers enabled one device at a time, no telemetry, no account.
-- **Coming next**: more file protocols, resume, folder synchronisation, remote editing, port forwarding, jump hosts, PuTTY and WinSCP import, Wake on LAN.
+- **Coming next**: more file protocols, resume, folder synchronisation, port forwarding, jump hosts, PuTTY and WinSCP import, Wake on LAN.
 
 ## Protocols
 
 | Area | Protocols | Stage |
 |---|---|:---:|
 | Terminal | SSH-2, Telnet, serial, raw TCP | 1 |
-| Files | SFTP | 1 |
-| Files | SCP, FTP, FTPS, SMB 2/3, WebDAV, S3 | 2 |
+| Files | SFTP, SMB 2/3 | 1, 2 |
+| Files | SCP, FTP, FTPS, WebDAV, S3 | 2 |
 | Discovery | ARP, mDNS, SSDP/UPnP, WS-Discovery, NetBIOS, SNMP, Wake on LAN | 3 |
 | Vintage | rlogin, SUPDUP, TFTP, NFS 3, XMODEM, YMODEM, ZMODEM | 4 |
 | Remote screen | VNC, RDP | 5 |
@@ -82,7 +89,7 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 
 - [x] **0. Design**: study of PuTTY and WinSCP, technical choices, interface prototype
 - [x] **1. Core**: SSH, Telnet, serial and TCP terminal; SFTP files; address book and credentials
-- [ ] **2. Files**: more protocols, queue, synchronisation, remote editing
+- [ ] **2. Files**: Windows shares, queue and remote editing are done; more protocols and synchronisation to come
 - [ ] **3. Network**: device discovery, service recognition, Wake on LAN
 - [ ] **4. Vintage**: historical protocols and serial transfers
 - [ ] **5. Remote screen and outside access**: VNC, RDP, jump hosts, VPNs already on the PC
