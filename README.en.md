@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.4.0">
+  <img src="https://img.shields.io/badge/version-0.4.1-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.4.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -26,7 +26,7 @@
 ---
 
 > [!NOTE]
-> **Version 0.4.0.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
+> **Version 0.4.1.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 

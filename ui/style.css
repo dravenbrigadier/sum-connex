@@ -124,14 +124,14 @@ main>section{grid-area:1/1;display:none;min-height:0}
 
 /* file */
 #file{flex-direction:column;gap:14px;padding:14px}
-.panes{flex:1;min-height:230px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panes{flex:1;min-height:230px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:14px}.pane{min-height:0}.list{min-height:0}
 .drives{display:flex;gap:4px;padding:6px;border-bottom:1px solid #000;flex-wrap:wrap}
 .drives button{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;font-weight:400}.drives i{width:22px;height:22px}
 .path{background:#fff;border-bottom:1px solid #000;padding:5px 10px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list{flex:1;overflow:auto;background:#fff;font-weight:400;outline:0}
 .row{display:grid;grid-template-columns:22px minmax(0,1fr) 84px 92px 92px;gap:8px;align-items:center;padding:3px 10px;cursor:default;user-select:none;white-space:nowrap}
 .row i{width:20px;height:20px}.row span{overflow:hidden;text-overflow:ellipsis}.row span:nth-child(3){text-align:right}
-.row.head{position:sticky;top:0;background:var(--face);border-bottom:1px solid #000;font-weight:700}
+.row.head{position:sticky;top:0;z-index:1;background:var(--face);border-bottom:1px solid #000;font-weight:700}
 .row.sel{background:var(--navy);color:#fff}
 .pane.off .row.sel{background:#fff;color:#000;outline:1px dotted var(--navy);outline-offset:-1px}
 .foot{padding:5px 10px;border-top:1px solid #000;font-weight:400}
@@ -140,11 +140,11 @@ main>section{grid-area:1/1;display:none;min-height:0}
 .job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 88px;gap:14px;align-items:center;padding:4px 0}
 .job span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:18px;border:1px solid #000;padding:2px;background:#fff}.bar u{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--navy) 0 9px,#fff 9px 11px)}
-.fkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;flex:none}
+.fkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;flex:none}
 .fkeys button{padding:8px 4px}
 
 @media(max-width:900px){body{overflow:auto}body:not([data-view=terminale]) main{overflow:visible}.app{min-height:100%;height:auto}[data-view=terminale] .app{height:100%}
-#rete,.panes{grid-template-columns:minmax(0,1fr)}.pane{height:340px}#quick{margin:0;width:100%}#quick input{flex:1;width:auto;font-size:16px}.launch>button{padding-right:10px}
+#rete,.panes{grid-template-columns:minmax(0,1fr)}.panes{grid-template-rows:none;flex:none}.pane{height:340px}#quick{margin:0;width:100%}#quick input{flex:1;width:auto;font-size:16px}.launch>button{padding-right:10px}
 #terminale{padding:12px 6px}.crt{padding:14px 12px 0;border-radius:22px}.vents{margin:0 30px 8px}.well{padding:12px;border-radius:22px}#screens{inset:16px 12px}.chin{gap:12px}.car{margin:0}.proto,.badge span,.launch i{display:none}
 .row{grid-template-columns:22px minmax(0,1fr) 74px}.row span:nth-child(n+4){display:none}}
 
@@ -186,7 +186,7 @@ dialog::backdrop{background:#0008}
 .row.cur{outline:1px dotted #000;outline-offset:-1px}.pane.off .row.cur{outline:0}
 .row.sel.cur{outline-color:#fff}
 .pane.drop .list{box-shadow:inset 0 0 0 3px var(--navy)}
-#jobs{height:96px}.none{margin:6px 0;color:#444}
+#jobs{height:96px}#jobs:has(.none){height:38px}.none{margin:6px 0;color:#444}
 .job{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 170px 74px}.job button{padding:3px 6px;font-size:13px}
 .job .bad{color:#a00000}
 

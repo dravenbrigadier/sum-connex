@@ -1,5 +1,11 @@
 # Novità
 
+## 0.4.1 (23 dicembre 2026)
+
+- Corretto il riquadro *Trasferimenti*, che con molti file copriva l'elenco: ora ogni pannello scorre al suo interno.
+- Quando non ci sono trasferimenti il riquadro si riduce e lascia più spazio ai file.
+- Le icone non spuntano più sopra l'intestazione dell'elenco durante lo scorrimento.
+
 ## 0.4.0 (23 dicembre 2026)
 
 - **Aspetto Vetro**: cornici trasparenti, riflessi, sfondo azzurro e icone ridisegnate. L'aspetto di prima resta e si chiama *Classico*: si cambia da Opzioni.
