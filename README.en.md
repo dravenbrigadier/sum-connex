@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.1-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.4.1">
+  <img src="https://img.shields.io/badge/version-0.5.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.5.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -26,7 +26,7 @@
 ---
 
 > [!NOTE]
-> **Version 0.4.1.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
+> **Version 0.5.0.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 
@@ -72,8 +72,9 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 - **Files**: two panes, each on this computer or on a device over SFTP or SMB 2/3, device-to-device copy, two transfers at a time, function keys and drag and drop. A file replaces the old one only once fully copied. Direct editing keeps the previous version.
 - **Backups**: files, folders or command output, on a schedule, with comparison and restore. Stored unencrypted on the PC.
 - **Address book and network**: grouped devices, web panel shortcut, port search on a private network, only on request.
+- **Wake on LAN**: turn a device on from its card, the control panel or a failed terminal connection; the MAC address is detected with one click.
 - **Security**: secrets in Windows Credential Manager, connection blocked if a host key changes, outdated ciphers enabled one device at a time, no telemetry, no account.
-- **Coming next**: more file protocols, resume, folder synchronisation, port forwarding, jump hosts, PuTTY and WinSCP import, Wake on LAN.
+- **Coming next**: more file protocols, resume, folder synchronisation, port forwarding, jump hosts, PuTTY and WinSCP import.
 
 ## Protocols
 
@@ -82,7 +83,8 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 | Terminal | SSH-2, Telnet, serial, raw TCP | 1 |
 | Files | SFTP, SMB 2/3 | 1, 2 |
 | Files | SCP, FTP, FTPS, WebDAV, S3 | 2 |
-| Discovery | ARP, mDNS, SSDP/UPnP, WS-Discovery, NetBIOS, SNMP, Wake on LAN | 3 |
+| Discovery | ARP, mDNS, SSDP/UPnP, WS-Discovery, NetBIOS, SNMP | 3 |
+| Power on | Wake on LAN | 3 |
 | Vintage | rlogin, SUPDUP, TFTP, NFS 3, XMODEM, YMODEM, ZMODEM | 4 |
 | Remote screen | VNC, RDP | 5 |
 | Under evaluation | SSH-1, Mosh, MQTT, Bluetooth serial | — |
@@ -94,7 +96,7 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 - [x] **0. Design**: study of PuTTY and WinSCP, technical choices, interface prototype
 - [x] **1. Core**: SSH, Telnet, serial and TCP terminal; SFTP files; address book and credentials
 - [ ] **2. Files**: Windows shares, queue and remote editing are done; more protocols and synchronisation to come
-- [ ] **3. Network**: device discovery, service recognition, Wake on LAN
+- [ ] **3. Network**: Wake on LAN is done; device discovery and service recognition to come
 - [ ] **4. Vintage**: historical protocols and serial transfers
 - [ ] **5. Remote screen and outside access**: VNC, RDP, jump hosts, VPNs already on the PC
 - [ ] **6. Version 1.0**: English interface (installer and updates are ready)

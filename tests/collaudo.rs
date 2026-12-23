@@ -5,7 +5,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::Value;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
-use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, session, ssh, transfer, Core, Ui};
+use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, session, ssh, transfer, wol, Core, Ui};
 
 type Reply = Box<dyn Fn(&Value) -> Option<Vec<String>> + Send + Sync>;
 #[derive(Clone)]
@@ -539,4 +539,25 @@ fn assistente_locale() {
         let q = log.lock().unwrap().join("");
         assert!(!q.contains("abc123") && q.contains("chiave1"));
     }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn accensione_dalla_rete() {
+    // La porta 9 richiede root, come il resto di server.sh
+    let s = tokio::net::UdpSocket::bind("0.0.0.0:9").await.unwrap();
+    assert_eq!(wol::wake("02:01:02:03:04:05, 02-01-02-03-04-06", "127.0.0.1").await.unwrap(), "");
+    let (mut b, mut got, mut from) = ([0; 200], std::collections::HashSet::new(), std::collections::HashSet::new());
+    while let Ok(Ok((n, a))) = tokio::time::timeout(Duration::from_millis(500), s.recv_from(&mut b)).await {
+        assert_eq!(n, 102);
+        got.insert(b[6..12].to_vec());
+        from.insert(a.ip());
+    }
+    assert_eq!(got.len(), 2, "un pacchetto per ogni indirizzo");
+    eprintln!("ricevuto da {from:?}");
+    assert!(wol::wake("", "127.0.0.1").await.unwrap_err().contains("MAC"));
+    assert!(wol::wake("02:01:02:03:04:05", "203.0.113.9").await.unwrap().contains("rete diversa"));
+    assert!(wol::find("127.0.0.1").await.is_err());
+    let d = |port| Device { proto: "ssh".into(), host: "127.0.0.1".into(), port, ..Default::default() };
+    assert_eq!(monitor::alive(&d(2201)).await, Some(true));
+    assert_eq!(monitor::alive(&d(1)).await, Some(false));
 }

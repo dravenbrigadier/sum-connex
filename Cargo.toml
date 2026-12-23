@@ -1,6 +1,6 @@
 [package]
 name = "sumconnex"
-version = "0.4.1"
+version = "0.5.0"
 description = "Sum Connex - terminale e file manager per gli apparecchi di casa"
 authors = ["Stefano Alessandri"]
 license = "MIT"
@@ -37,6 +37,7 @@ keyring = "4"
 base64 = "0.22"
 trash = "5"
 smb2 = "0.44"
+if-addrs = "0.16"
 # native-tls: su Windows usa la cifratura e i certificati del sistema
 ureq = { version = "3.6", default-features = false, features = ["native-tls"] }
 sha2 = "0.11.3"

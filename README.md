@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.4.1-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.4.1">
+  <img src="https://img.shields.io/badge/versione-0.5.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.5.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.4.1.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.5.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -151,6 +151,12 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - **Quadro di controllo** per gli apparecchi scelti. Con SSH legge carico, memoria, temperatura e dischi senza installare nulla; per gli altri dice se rispondono.
 - **Copie delle configurazioni** a mano, ogni giorno, settimana o mese: file, cartelle o la risposta di un comando. Si confrontano le versioni e si ripristinano. Le copie restano sul PC in `%APPDATA%\Sum Connex\copie`, **non cifrate**.
 
+### Accensione dalla rete
+- **Wake on LAN**: *Accendi* dalla scheda dell'apparecchio o dal quadro di controllo. Il programma aspetta che risponda e lo dice.
+- L'indirizzo MAC si rileva con un clic mentre l'apparecchio è acceso. Se ne possono scrivere più di uno, per i NAS con più porte.
+- Se un collegamento non riesce, dal terminale basta premere **A** per accendere l'apparecchio e collegarsi appena è pronto.
+- Va attivato anche nelle impostazioni dell'apparecchio, che deve essere collegato con il cavo e nella stessa rete.
+
 ### Assistente
 - Usa un'IA che gira in casa: **Strata**, **Basalt**, **Ollama**, LM Studio o un altro servizio compatibile con le API di OpenAI. È spento finché non lo accendi da Opzioni.
 - Accetta solo indirizzi di questo computer o della rete privata.
@@ -168,7 +174,7 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Altri protocolli per i file, ripresa dei trasferimenti, sincronizzazione delle cartelle.
 - Inoltro di porte, host intermedi, agente delle chiavi, registrazione su file.
 - Importazione delle sessioni di PuTTY e WinSCP.
-- Riconoscimento degli apparecchi e Wake on LAN.
+- Riconoscimento degli apparecchi.
 
 ## Protocolli
 
@@ -177,7 +183,8 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 | Terminale | SSH-2, Telnet, seriale, TCP diretto | 1 |
 | File | SFTP, SMB 2/3 | 1, 2 |
 | File | SCP, FTP, FTPS, WebDAV, S3 | 2 |
-| Scoperta | ARP, mDNS, SSDP/UPnP, WS-Discovery, NetBIOS, SNMP, Wake on LAN | 3 |
+| Accensione | Wake on LAN | 3 |
+| Scoperta | ARP, mDNS, SSDP/UPnP, WS-Discovery, NetBIOS, SNMP | 3 |
 | D'epoca | rlogin, SUPDUP, TFTP, NFS 3, XMODEM, YMODEM, ZMODEM | 4 |
 | Schermo remoto | VNC, RDP | 5 |
 | Da valutare | SSH-1, Mosh, MQTT, Bluetooth seriale | — |
@@ -190,7 +197,7 @@ Sum Connex si collega agli apparecchi che offrono almeno un servizio di rete o u
 - [x] **0. Progetto**: studio di PuTTY e WinSCP, scelte tecniche, prototipo dell'interfaccia
 - [x] **1. Base**: terminale SSH, Telnet, seriale e TCP; file con SFTP; schedario e credenziali
 - [ ] **2. File**: condivisioni Windows, coda e modifica remota sono pronte; mancano altri protocolli e sincronizzazione
-- [ ] **3. Rete**: scoperta degli apparecchi, riconoscimento dei servizi, Wake on LAN
+- [ ] **3. Rete**: il Wake on LAN è pronto; mancano scoperta degli apparecchi e riconoscimento dei servizi
 - [ ] **4. D'epoca**: protocolli storici e trasferimenti su seriale
 - [ ] **5. Schermo remoto e accesso da fuori**: VNC, RDP, host intermedi, VPN già presenti sul PC
 - [ ] **6. Versione 1.0**: interfaccia in inglese (installer e aggiornamento sono già pronti)
@@ -252,6 +259,7 @@ src/engine/
   transfer.rs         coda dei trasferimenti
   book.rs, secrets.rs schedario e credenziali
   scan.rs             ricerca in rete
+  wol.rs              accensione dalla rete
   update.rs           aggiornamento dalle Release di GitHub
 ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
   demo.js             motore simulato per la dimostrazione nel browser

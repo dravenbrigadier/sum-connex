@@ -1,5 +1,12 @@
 # Novità
 
+## 0.5.0 (23 dicembre 2026)
+
+- **Accensione dalla rete (Wake on LAN)**: pulsante *Accendi* nella scheda dell'apparecchio e nel quadro di controllo. Il programma aspetta che risponda e avvisa quando è pronto.
+- L'indirizzo MAC si rileva con un clic; se ne possono indicare più di uno.
+- Se un collegamento non riesce perché l'apparecchio è spento, dal terminale basta premere **A** per accenderlo e collegarsi appena risponde.
+- Il quadro non avvisa più per gli apparecchi già spenti all'avvio, ma solo per quelli che smettono di rispondere.
+
 ## 0.4.1 (23 dicembre 2026)
 
 - Corretto il riquadro *Trasferimenti*, che con molti file copriva l'elenco: ora ogni pannello scorre al suo interno.

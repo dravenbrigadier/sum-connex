@@ -40,6 +40,9 @@ pub struct Device {
     pub backup: Vec<String>,
     /// Ogni quanti giorni; 0 = solo a mano
     pub backup_days: u32,
+    /// Si può accendere dalla rete; uno o più indirizzi MAC
+    pub wake: bool,
+    pub mac: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]

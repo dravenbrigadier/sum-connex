@@ -2,7 +2,7 @@
 //! Ponte tra l'interfaccia e il motore.
 use serde_json::{json, Value};
 use std::sync::Arc;
-use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, serial, session, ssh, transfer, update, Core, Res, Ui};
+use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, serial, session, ssh, transfer, update, wol, Core, Res, Ui};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 struct Window(AppHandle);
@@ -274,6 +274,22 @@ async fn probe(c: C<'_>, device: Device) -> Res<monitor::Probe> {
     Ok(monitor::probe(&c, &device).await)
 }
 #[tauri::command]
+async fn alive(device: Device) -> Option<bool> {
+    monitor::alive(&device).await
+}
+#[tauri::command]
+async fn wake(device: Device) -> Res<String> {
+    wol::wake(&device.mac, &device.host).await
+}
+#[tauri::command]
+async fn mac_find(host: String) -> Res<String> {
+    wol::find(&host).await
+}
+#[tauri::command]
+fn mac_check(macs: String) -> Res<String> {
+    Ok(wol::parse(&macs)?.iter().map(wol::show).collect::<Vec<_>>().join(", "))
+}
+#[tauri::command]
 fn probe_stop(c: C) {
     c.watched.lock().unwrap().clear()
 }
@@ -371,7 +387,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             init, book_put, book_delete, forget_secrets, host_key, forget_host_key, answer, term_open, term_write, term_resize, term_ack, term_close,
             serial_ports, fs_list, fs_mkdir, fs_rename, fs_delete, fs_chmod, fs_peek, fs_close, copy, job_cancel, scan_net, open_web, options, set_options, update_check, update_install,
-            edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, ai_find, ai_set, ai_ask, ai_stop
+            edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, alive, wake, mac_find, mac_check, ai_find, ai_set, ai_ask, ai_stop
         ])
         .run(tauri::generate_context!());
     if let Err(e) = r {

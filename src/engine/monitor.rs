@@ -74,22 +74,32 @@ fn port(d: &Device) -> Option<u16> {
     }
 }
 
+/// Acceso con il servizio attivo (`true`), acceso senza (`false`), nessuna risposta (`None`).
+pub async fn alive(d: &Device) -> Option<bool> {
+    let port = port(d)?;
+    let host = if d.host.trim().is_empty() { d.web.split("://").nth(1).and_then(|x| x.split(['/', ':']).next()).unwrap_or("").to_string() } else { d.host.trim().to_string() };
+    match tokio::time::timeout(Duration::from_secs(4), tokio::net::TcpStream::connect((host.as_str(), port))).await {
+        Ok(Ok(_)) => Some(true),
+        // Un rifiuto è comunque una risposta: l'apparecchio è acceso
+        Ok(Err(e)) if e.kind() == std::io::ErrorKind::ConnectionRefused => Some(false),
+        _ => None,
+    }
+}
+
 pub async fn probe(core: &Arc<Core>, d: &Device) -> Probe {
     let mut p = Probe { id: d.id.clone(), time: now(), ..Default::default() };
-    let Some(port) = port(d) else {
+    if port(d).is_none() {
         p.note = "Una porta seriale non si può controllare a distanza.".into();
         return p;
-    };
-    let host = if d.host.trim().is_empty() { d.web.split("://").nth(1).and_then(|x| x.split(['/', ':']).next()).unwrap_or("").to_string() } else { d.host.trim().to_string() };
+    }
     let t = Instant::now();
-    match tokio::time::timeout(Duration::from_secs(4), tokio::net::TcpStream::connect((host.as_str(), port))).await {
-        Ok(Ok(_)) => p.up = true,
-        // Un rifiuto è comunque una risposta: l'apparecchio è acceso
-        Ok(Err(e)) if e.kind() == std::io::ErrorKind::ConnectionRefused => {
+    match alive(d).await {
+        Some(true) => p.up = true,
+        Some(false) => {
             p.up = true;
             p.note = "Acceso, ma il servizio non risponde.".into();
         }
-        _ => {}
+        None => {}
     }
     p.ms = t.elapsed().as_millis() as u32;
     if !p.up || !p.note.is_empty() || d.proto != "ssh" {

@@ -28,7 +28,7 @@ const Term=(()=>{
  async function open(d,after){await fontReady;const i=++n,el=document.createElement('div');$('#screens').append(el);
   const t=new Terminal({...look(),cursorBlink:!matchMedia('(prefers-reduced-motion:reduce)').matches,allowTransparency:true,scrollback:10000}),fit=new FitAddon.FitAddon();
   const s={after,cwd:'',d,t,fit,el,ph:d.phosphor||'',state:'',text:''};S.set(i,s);t.loadAddon(fit);t.open(el);cur=i;App.go('terminale');
-  t.onData(k=>{if(s.state==='open'){led('#l-tx');Sfx.key();Api.call('term_write',{sid:i,data:k}).catch(()=>{})}else if(k==='\r'&&s.state!=='wait')connect(i)});
+  t.onData(k=>{if(s.state==='open'){led('#l-tx');Sfx.key();Api.call('term_write',{sid:i,data:k}).catch(()=>{})}else if(k==='\r'&&s.state!=='wait')connect(i);else if(/^a$/i.test(k)&&s.state!=='wait'&&dev(s.d.id)?.wake){s.t.write('Accensione inviata, attendo che risponda...\r\n');Wol.wake(dev(s.d.id),()=>S.has(i)&&s.state!=='open'&&s.state!=='wait'&&connect(i))}});
   // Molte shell scrivono nel titolo "utente@host: cartella"
   t.onTitleChange(x=>{const m=x.match(/:\s*(~|\/)([^\x00-\x1f]*)$/);if(m){s.cwd=m[1]+m[2];if(i===cur)Dock.cwd()}});
   t.onResize(({cols,rows})=>{if(s.state==='open'||s.state==='wait')Api.call('term_resize',{sid:i,cols,rows})});
@@ -44,7 +44,7 @@ const Term=(()=>{
  const plain=t=>String(t).replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g,'').replace(/\n/g,'\r\n');
  function onSession({sid,state,text}){const s=S.get(sid);if(!s)return;const was=s.state;s.state=state;s.text=text;
   if(state==='open'){s.t.write(`\x1b[2m${plain(text)}\x1b[0m\r\n\r\n`);Sfx.link();if(s.after)setTimeout(()=>{send(sid,s.after);s.after=null},900);Api.call('term_resize',{sid,cols:s.t.cols,rows:s.t.rows})}
-  else{s.t.write(`\x1b[0m\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?25h\r\n${was==='open'||state==='closed'?'':''}${plain(text)}\r\n\x1b[2mPremi Invio per ricollegarti.\x1b[0m\r\n`)}
+  else{s.t.write(`\x1b[0m\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?25h\r\n${was==='open'||state==='closed'?'':''}${plain(text)}\r\n\x1b[2mPremi Invio per ricollegarti${dev(s.d.id)?.wake?', oppure A per accenderlo dalla rete':''}.\x1b[0m\r\n`)}
   if(sid===cur){$('#l-on').classList.toggle('on',state==='open');status(text)}}
  function onOut({sid,b64}){const s=S.get(sid);if(!s)return;const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));if(sid===cur)led('#l-rx');s.t.write(b,()=>Api.call('term_ack',{sid,n:b.length}))}
  $$('[data-ph]').forEach(b=>b.onclick=()=>{const s=S.get(cur),p=b.dataset.ph;if(s){s.ph=p;const d=dev(s.d.id);if(d){d.phosphor=p;Api.call('book_put',{device:d}).catch(fail)}}else{deflt=p;store.set('ph',p)}theme();s?.t.focus()});
