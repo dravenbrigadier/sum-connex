@@ -355,19 +355,20 @@ fn ai_stop(c: C, id: u64) {
 
 /// Usato dalla disinstallazione, se l'utente chiede di cancellare anche i suoi dati.
 fn erase(dir: &std::path::Path) {
+    let sec = Secrets::system(dir);
     if let Ok(b) = sumconnex::engine::book::Book::open(dir.into()) {
         for d in b.devices() {
-            Secrets::System.delete(&format!("pw:{}", d.id));
-            Secrets::System.delete(&format!("key:{}", d.id));
-            Secrets::System.delete(&format!("smb:{}", d.id));
+            sec.delete(&format!("pw:{}", d.id));
+            sec.delete(&format!("key:{}", d.id));
+            sec.delete(&format!("smb:{}", d.id));
         }
     }
-    Secrets::System.delete(update::TOKEN);
-    Secrets::System.delete(ai::KEY);
+    sec.delete(update::TOKEN);
+    sec.delete(ai::KEY);
     // Cartella creata e usata solo dal programma
     let _ = std::fs::remove_dir_all(dir.join("copie"));
     update::clean(&dir.join("aggiornamento"));
-    for f in ["schedario.json", "chiavi-host.json", "opzioni.json"] {
+    for f in ["schedario.json", "chiavi-host.json", "opzioni.json", "segreti.dat", "segreti.tmp"] {
         let _ = std::fs::remove_file(dir.join(f));
     }
     // Solo se vuote: eventuali file dell'utente restano
@@ -386,7 +387,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().config_dir()?.join("Sum Connex");
-            match Core::new(Box::new(Window(app.handle().clone())), dir, Secrets::System) {
+            match { let sec = Secrets::system(&dir); Core::new(Box::new(Window(app.handle().clone())), dir, sec) } {
                 Ok(c) => {
                     update::clean(&c.book.dir.join("aggiornamento"));
                     app.manage(c);

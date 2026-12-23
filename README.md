@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.7.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.7.0">
+  <img src="https://img.shields.io/badge/versione-0.7.1-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.7.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.7.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.7.1.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -170,7 +170,7 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Il comando proposto si può scrivere nel terminale: **Invio lo premi tu**. Quelli rischiosi hanno un avviso.
 
 ### Sicurezza
-- Password e frasi segrete nel **Gestore credenziali di Windows**, mai nei file.
+- Password e frasi segrete nel **Gestore credenziali di Windows**. Se è pieno, in un file **cifrato da Windows** (DPAPI) che solo il tuo utente su quel computer può leggere. Mai in chiaro.
 - Al primo collegamento mostra l'impronta dell'host; se poi cambia, **blocca** prima di inviare la password.
 - Le cifrature superate si abilitano **solo per il singolo apparecchio**.
 - I nomi di file ricevuti dai server vengono controllati prima di scriverli sul disco.
@@ -213,7 +213,7 @@ Sum Connex si collega agli apparecchi che offrono almeno un servizio di rete o u
 Scarica `SumConnex-Setup-<versione>.exe` dalle [Release](https://github.com/dravenbrigadier/sum-connex/releases/latest) ed eseguilo. Servono Windows 10 o 11 a 64 bit; non servono i permessi di amministratore.
 
 - Il programma va in `%LOCALAPPDATA%\Programs\Sum Connex`.
-- Schedario, chiavi degli host e opzioni stanno in `%APPDATA%\Sum Connex`, le password nel Gestore credenziali.
+- Schedario, chiavi degli host e opzioni stanno in `%APPDATA%\Sum Connex`, le password nel Gestore credenziali o, se è pieno, cifrate in `segreti.dat`.
 - Si disinstalla da *Impostazioni › App installate*. I dati restano, a meno che tu scelga di cancellarli.
 
 > L'installer non ha una firma digitale: al primo avvio Windows può mostrare "PC protetto da Windows". Si prosegue con *Ulteriori informazioni › Esegui comunque*.

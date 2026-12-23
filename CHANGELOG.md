@@ -1,5 +1,9 @@
 # Novità
 
+## 0.7.1 (23 dicembre 2026)
+
+- **Password e chiavi si salvano anche quando il Gestore credenziali di Windows è pieno** ("Windows error code 8"): in quel caso vanno in un file cifrato da Windows, leggibile solo dal tuo utente su quel computer.
+
 ## 0.7.0 (23 dicembre 2026)
 
 - **L'assistente trova l'IA su qualsiasi porta**: controlla tutte quelle aperte su questo computer, non più solo tre. Trova così anche il Basalt con interfaccia per Windows, che usa la 7232.

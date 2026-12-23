@@ -90,7 +90,8 @@ fn errori_comprensibili() {
 #[cfg(windows)]
 #[test]
 fn credenziali_di_windows() {
-    let s = sumconnex::engine::secrets::Secrets::System;
+    let dir = tempfile::tempdir().unwrap();
+    let s = sumconnex::engine::secrets::Secrets::system(dir.path());
     s.set("prova:collaudo", "però€").unwrap();
     assert_eq!(s.get("prova:collaudo").as_deref(), Some("però€"));
     s.delete("prova:collaudo");

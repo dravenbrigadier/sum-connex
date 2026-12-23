@@ -27,7 +27,7 @@ const date=t=>t?new Date(t*1e3).toLocaleString('it-IT',{day:'2-digit',month:'2-d
 
 // Domande del motore durante un collegamento o una copia
 async function onAsk(a){
- const save=a.can_save?'<label class="chk"><input type="checkbox" name="save">Ricordala nel Gestore credenziali di Windows</label>':'';
+ const save=a.can_save?'<label class="chk"><input type="checkbox" name="save">Ricordala su questo computer, protetta da Windows</label>':'';
  const secret=(label)=>`<div class="f"><label for="pw">${label}</label><input id="pw" name="pw" type="password" autocomplete="off" autofocus></div>${save}`;
  let o,map;
  if(a.kind==='hostkey'){o={title:'Primo collegamento',w:540,html:`<p>È la prima volta che ti colleghi a <b>${esc(a.device)}</b> (${esc(a.addr)}). Questa è l'impronta della sua chiave ${esc(a.algo)}:</p><code>${esc(a.fingerprint)}</code><p>Se sei nella tua rete e l'indirizzo è giusto puoi accettarla. Dalle prossime volte Sum Connex controllerà che non cambi.</p>`,buttons:[['save','Accetta e ricorda'],['once','Solo questa volta'],['','Annulla']]};map=r=>[r.v]}
