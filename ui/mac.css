@@ -118,3 +118,15 @@
  &[data-ph=carta] .glass::after{display:none}
 }
 @media(max-width:900px){[data-case=compatto]{.crt{padding:14px 12px 0}.chin::after{display:none}#screens{inset:14px 12px}}}
+[data-skin=mac] #salute{
+ --ln:#000;
+ & button,& select{border:1px solid #000;border-radius:7px;background:#fff;box-shadow:none;color:#000;font-weight:400;padding:5px 13px}& select{border-radius:0;box-shadow:1px 1px 0 #000}
+ & button:active,& .chips button[aria-pressed=true]{background:#000;color:#fff;box-shadow:none;font-weight:400}
+ & .sll button{border:0;border-radius:0}& .sll button[aria-pressed=true]{background:#000;color:#fff}& .sl .in{background:#fff}
+ & .stabs button{border-radius:5px 5px 0 0}& .stabs button[aria-selected=true]{border-bottom-color:#fff}
+ & .sd{border-radius:0;transform:none;background:#fff}& .sd.bad{background:#000}& .sd.warn{background:var(--r50)}& .sd.unk{border-style:dotted}& button[aria-pressed=true] .sd{outline:1px solid #fff}
+ & .sm{background:#fff;color:#000;font-weight:400}& .sm.bad{background:#000;color:#fff}& .sm.warn{border-width:2px}
+ & .lk{border:0;border-radius:0;padding:2px 0}& .lk:active{background:#000}& .snote{background:#fff;border-left:4px solid #000}& .sbar span,& .srep .from,& .tl :is(time,.k),& .ps .on{color:#000}
+ & :is(.si,.tl li){border-color:#000;border-top-style:dotted}& pre{background:#fff!important;color:#000!important;border-color:#000}& .ps li{border-color:#000;background:#fff}& .ps li.cur{border-width:3px}& .srep .dub{background:#fff;border:1px dashed #000}
+ & .gr0{stroke:#000;stroke-dasharray:1 4}& .ch text{fill:#000;font-family:"Sum Bit"}& .hv path{stroke:#000}& .tb :is(td,th){border-color:#000}
+}

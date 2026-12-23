@@ -34,4 +34,4 @@ const Ia=(()=>{
     q('#i-lan').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Cerco nella rete di casa...';try{const l=await Api.call('ai_lan');if(l.length){if(!c.found.length)q('#i-f').innerHTML='';q('#i-f').insertAdjacentHTML('beforeend',rows(l));c.found.push(...l)}say(l.length?`Trovate ${l.length} nella rete.`:'Nessuna IA nella rete. Sull\'altro computer il server deve accettare collegamenti dalla rete (di solito --host 0.0.0.0).')}catch(x){say(String(x),true)}b.disabled=false;b.textContent='Cerca nella rete di casa'}},
    check:async(v,x)=>{try{await Api.call('ai_set',{on:x.on,url:x.url,model:x.model,api:x.api,key:x.key.trim()||null})}catch(e){return String(e)}}});
   if(r){status(r.on?'Assistente acceso':'Assistente spento');Dock.session(true)}}
- return{mount,setup,on:x=>{if(x.id!==cur)return;if(x.from)from=x.from;if(x.delta)buf+=x.delta;render()}}})();
+ return{mount,setup,next:()=>++id,on:x=>{if(x.id!==cur)return;if(x.from)from=x.from;if(x.delta)buf+=x.delta;render()}}})();

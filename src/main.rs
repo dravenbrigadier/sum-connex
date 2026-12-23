@@ -2,7 +2,7 @@
 //! Ponte tra l'interfaccia e il motore.
 use serde_json::{json, Value};
 use std::sync::Arc;
-use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, serial, session, ssh, transfer, update, wol, Core, Res, Ui};
+use sumconnex::engine::{ai, diario, medico, procedura, salute, book::Device, copies, files, monitor, scan, secrets::Secrets, serial, session, ssh, transfer, update, wol, Core, Res, Ui};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 struct Window(AppHandle);
@@ -34,6 +34,7 @@ fn book_delete(c: C, id: String) -> Res<Vec<Device>> {
     c.secrets.delete(&format!("pw:{id}"));
     c.secrets.delete(&format!("key:{id}"));
     c.secrets.delete(&format!("smb:{id}"));
+    diario::forget(&c, &id);
     Ok(c.book.devices())
 }
 #[tauri::command]
@@ -294,6 +295,75 @@ fn probe_stop(c: C) {
     c.watched.lock().unwrap().clear()
 }
 
+/// Apparecchio dello schedario: visite e procedure non valgono per indirizzi di passaggio.
+fn known(c: &Core, id: &str) -> Res<Device> {
+    c.book.devices().into_iter().find(|d| d.id == id).ok_or_else(|| "Aggiungi prima l'apparecchio allo schedario.".into())
+}
+#[tauri::command]
+async fn visit(c: C<'_>, id: String) -> Res<salute::Visit> {
+    let d = known(&c, &id)?;
+    salute::visit(&c, &d, false).await
+}
+/// Ultima visita, andamento e misure per i grafici.
+#[tauri::command]
+fn health(c: C, id: String) -> Value {
+    let v = diario::visits(&c, &id);
+    let prev = v.len().checked_sub(2).map(|i| v[i].time);
+    json!({ "visit": v.last(), "previous": prev, "rows": diario::rows(&c, &id).into_iter().filter(|r| r.k.is_empty()).collect::<Vec<_>>() })
+}
+#[tauri::command]
+fn health_all(c: C) -> Value {
+    let l: Vec<Value> = c.book.devices().iter().map(|d| {
+        let v = diario::visits(&c, &d.id).pop();
+        let n = |s: &str| v.as_ref().map_or(0, |v| v.items.iter().filter(|i| i.state == s && !d.wanted.iter().any(|w| w.id == i.id)).count());
+        json!({ "id": d.id, "time": v.as_ref().map(|v| v.time), "bad": n("bad"), "warn": n("warn") })
+    }).collect();
+    let o = c.book.options();
+    json!({ "devices": l, "morning": o.morning, "last": medico::last_morning(&c) })
+}
+#[tauri::command]
+fn changes(c: C, id: String, days: u64, tz: i64) -> Res<Vec<diario::Change>> {
+    Ok(diario::changes(&c, &known(&c, &id)?, days.clamp(1, 90), tz.clamp(-50_400, 50_400)))
+}
+#[tauri::command]
+async fn report(c: C<'_>, id: u64, device: String, area: String) -> Res<medico::Report> {
+    let k = c.inner().clone();
+    tokio::task::spawn_blocking(move || medico::report(&k, id, &device, &area)).await.map_err(|e| e.to_string())?
+}
+#[tauri::command]
+async fn cause(c: C<'_>, id: u64, device: String, what: String, days: u64, tz: i64) -> Res<medico::Report> {
+    let k = c.inner().clone();
+    tokio::task::spawn_blocking(move || { let d = known(&k, &device)?; medico::cause(&k, id, &d, &what, days.clamp(1, 90), tz.clamp(-50_400, 50_400)) }).await.map_err(|e| e.to_string())?
+}
+#[tauri::command]
+async fn morning(c: C<'_>, day: String, force: bool) -> Res<Option<medico::Morning>> {
+    medico::morning(&c, &day, force).await
+}
+#[tauri::command]
+fn morning_set(c: C, on: bool) -> Res<()> {
+    c.book.set_options(|o| o.morning = on)
+}
+#[tauri::command]
+async fn plan(c: C<'_>, id: u64, goal: String, devices: Vec<String>) -> Res<procedura::Plan> {
+    let k = c.inner().clone();
+    tokio::task::spawn_blocking(move || {
+        let d = devices.iter().map(|x| known(&k, x)).collect::<Res<Vec<_>>>()?;
+        procedura::plan(&k, id, &goal, &d)
+    }).await.map_err(|e| e.to_string())?
+}
+#[tauri::command]
+async fn plan_run(c: C<'_>, id: u64, step: usize, cmd: String) -> Res<procedura::Outcome> {
+    procedura::run(&c, id, step, &cmd).await
+}
+#[tauri::command]
+fn plan_stop(c: C, id: u64) {
+    procedura::halt(&c, id)
+}
+#[tauri::command]
+fn plan_skip(c: C, id: u64, step: usize) -> Res<usize> {
+    procedura::skip(&c, id, step)
+}
+
 #[tauri::command]
 async fn ai_find(c: C<'_>) -> Res<Value> {
     let k = c.inner().clone();
@@ -334,14 +404,9 @@ fn ai_set(c: C, on: bool, url: String, model: String, api: String, key: Option<S
 }
 #[tauri::command]
 async fn ai_ask(c: C<'_>, id: u64, question: String, context: String, device: String) -> Res<()> {
-    if !c.book.options().ai {
-        return Err("L'assistente è spento: accendilo da Opzioni.".into());
-    }
     let k = c.inner().clone();
     tokio::task::spawn_blocking(move || {
-        let s = ai::pick(&k)?;
-        let o = k.book.options();
-        let m = if o.ai_model.is_empty() || !(s.models.is_empty() || s.models.contains(&o.ai_model)) { s.models.first().cloned().unwrap_or_default() } else { o.ai_model };
+        let (s, m) = ai::current(&k)?;
         k.ui.emit("ai", json!({ "id": id, "from": format!("{}{}", s.name, if m.is_empty() { String::new() } else { format!(", {m}") }) }));
         ai::ask(&k, id, &s, &m, &question, &context, &device)
     })
@@ -367,6 +432,7 @@ fn erase(dir: &std::path::Path) {
     sec.delete(ai::KEY);
     // Cartella creata e usata solo dal programma
     let _ = std::fs::remove_dir_all(dir.join("copie"));
+    let _ = std::fs::remove_dir_all(dir.join("diario"));
     update::clean(&dir.join("aggiornamento"));
     for f in ["schedario.json", "chiavi-host.json", "opzioni.json", "segreti.dat", "segreti.tmp"] {
         let _ = std::fs::remove_file(dir.join(f));
@@ -403,7 +469,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             init, book_put, book_delete, forget_secrets, host_key, forget_host_key, answer, term_open, term_write, term_resize, term_ack, term_close,
             serial_ports, fs_list, fs_mkdir, fs_rename, fs_delete, fs_chmod, fs_peek, fs_close, copy, job_cancel, scan_net, open_web, options, set_options, update_check, update_install,
-            edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, alive, wake, mac_find, mac_check, ai_find, ai_check, ai_lan, ai_set, ai_ask, ai_stop
+            edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, alive, wake, mac_find, mac_check, ai_find, ai_check, ai_lan, ai_set, ai_ask, ai_stop,
+            visit, health, health_all, changes, report, cause, morning, morning_set, plan, plan_run, plan_stop, plan_skip
         ])
         .run(tauri::generate_context!());
     if let Err(e) = r {

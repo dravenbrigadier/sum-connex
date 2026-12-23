@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.7.1-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.7.1">
+  <img src="https://img.shields.io/badge/versione-0.8.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.8.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.7.1.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.8.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, la visita medica degli apparecchi, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -74,6 +74,20 @@ Spiega gli errori e propone comandi con Strata, Basalt, Ollama o LM Studio. Non 
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🩺 Salute
+Una visita che legge soltanto: dischi, RAID, temperature, servizi, aggiornamenti e sicurezza. Il diario prevede quando un disco si riempie.
+
+</td>
+<td valign="top">
+
+### 🪜 Procedure guidate
+Dici che cosa vuoi fare, l'IA prepara i passi, il programma li controlla e tu li approvi uno per uno.
+
+</td>
+</tr>
 </table>
 
 ## Schermate
@@ -96,6 +110,10 @@ Immagini della dimostrazione: apparecchi, indirizzi e file sono inventati.
 <tr>
 <td><a href="docs/screenshots/06-quadro.jpg"><img src="docs/screenshots/06-quadro.jpg" alt="Quadro di controllo"></a><p align="center"><sub><b>Quadro</b> · lancette, spie e dischi</sub></p></td>
 <td><a href="docs/screenshots/07-assistente.jpg"><img src="docs/screenshots/07-assistente.jpg" alt="Assistente accanto al terminale"></a><p align="center"><sub><b>Assistente</b> · accanto al terminale, monitor in legno</sub></p></td>
+</tr>
+<tr>
+<td><a href="docs/screenshots/12-salute.jpg"><img src="docs/screenshots/12-salute.jpg" alt="Referto di un NAS"></a><p align="center"><sub><b>Salute</b> · ogni frase dell'IA porta al suo dato</sub></p></td>
+<td><a href="docs/screenshots/13-procedura.jpg"><img src="docs/screenshots/13-procedura.jpg" alt="Procedura guidata"></a><p align="center"><sub><b>Procedure</b> · un passo alla volta, con il tuo consenso</sub></p></td>
 </tr>
 <tr>
 <td><a href="docs/screenshots/08-classico.jpg"><img src="docs/screenshots/08-classico.jpg" alt="Aspetto Classico"></a><p align="center"><sub><b>Classico</b> · l'altro aspetto, da primi Windows</sub></p></td>
@@ -168,6 +186,18 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Accetta solo indirizzi di questo computer o della rete privata.
 - Legge il testo selezionato, o le ultime righe del terminale, solo quando lo chiedi. Nasconde le password riconoscibili, ma non può riconoscerle tutte.
 - Il comando proposto si può scrivere nel terminale: **Invio lo premi tu**. Quelli rischiosi hanno un avviso.
+
+### Salute
+- **Visita**: comandi fissi che **leggono soltanto**, uguali per tutti e visibili in [`salute.rs`](src/engine/salute.rs). Se l'utente può usare `sudo` senza password, o è root, legge anche SMART e registri; altrimenti scrive *non verificato*, senza supporre che vada bene. I dischi a riposo non vengono svegliati.
+- I giudizi li danno **regole del programma**, non l'IA, quindi la visita funziona anche senza. I consigli mostrano comando, rischio e come tornare indietro.
+- **Referto dell'IA**: spiega i dati e deve citarli. Il programma confronta ogni frase con i dati citati e segnala quelle senza fonte o con numeri che non tornano. È un controllo sui numeri, non sul ragionamento.
+- **Scelte volute**: una porta aperta di proposito si segna come *voluta* e non dà più avvisi.
+- **Diario**: una misura ogni 15 minuti mentre il programma è aperto, per gli apparecchi SSH del quadro. Dopo almeno una settimana prevede quando un disco si riempie, solo se l'andamento è chiaro.
+- **Che cosa è cambiato**: riavvii, porte, servizi, contenitori, programmi e configurazioni in ordine di tempo; l'IA può proporre la causa più probabile.
+- **Riepilogo del mattino**, spento finché non lo accendi: una visita al giorno, con un avviso solo se c'è qualcosa di nuovo o grave.
+- **Procedure**: ogni passo aspetta la tua approvazione e si esegue identico a come lo vedi. Quelli su dischi, rete, firewall e utenti vengono rifiutati. L'IA che prepara i passi non riceve mai il testo dei registri, dove un estraneo potrebbe aver scritto istruzioni.
+- **Non toccare**: un apparecchio segnato così si guarda solo da fuori, senza entrarci. Per gli switch vale sempre.
+- Diario e visite restano sul PC in `%APPDATA%\Sum Connex\diario`, non cifrati.
 
 ### Sicurezza
 - Password e frasi segrete nel **Gestore credenziali di Windows**. Se è pieno, in un file **cifrato da Windows** (DPAPI) che solo il tuo utente su quel computer può leggere. Mai in chiaro.
@@ -262,13 +292,17 @@ src/engine/
   copies.rs           versioni dei file modificati e copie delle configurazioni
   monitor.rs          stato degli apparecchi per il quadro
   ai.rs               assistente con IA locale
+  salute.rs           visita: comandi che leggono e regole per i giudizi
+  diario.rs           misure nel tempo, previsioni e cambiamenti
+  medico.rs           referto dell'IA e controllo delle sue frasi, riepilogo del mattino
+  procedura.rs        procedure guidate: controllo dei comandi, un passo alla volta
   transfer.rs         coda dei trasferimenti
   book.rs, secrets.rs schedario e credenziali
   scan.rs             ricerca in rete
   wol.rs              accensione dalla rete
   update.rs           aggiornamento dalle Release di GitHub
 ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
-  demo.js             motore simulato per la dimostrazione nel browser
+  demo.js, demo-salute.js  motore simulato per la dimostrazione nel browser
 installer/            script e immagini dell'installer (NSIS)
 tests/                collaudo con server veri
 tools/cornici.py      prepara i caratteri del terminale, con linee e blocchi

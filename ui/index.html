@@ -22,6 +22,7 @@
     <button data-go="terminale"><i data-ic="term"></i>Terminale</button>
     <button data-go="file"><i data-ic="cab"></i>File</button>
     <button data-go="quadro" id="b-qua"><i data-ic="gauge"></i>Quadro</button>
+    <button data-go="salute" id="b-sal"><i data-ic="med"></i>Salute</button>
     <button id="b-opt"><i data-ic="opt"></i>Opzioni</button>
     <button id="b-upd" hidden></button>
     <form id="quick"><label for="addr">Collegati a</label><input id="addr" placeholder="ssh://utente@192.168.1.20" spellcheck="false" autocomplete="off"><button>Vai</button></form>
@@ -57,6 +58,8 @@
 
     <section id="quadro" class="desk"></section>
 
+    <section id="salute" class="desk"></section>
+
     <section id="file" class="desk">
       <div class="panes"><div class="win pane" id="p0"></div><div class="win pane" id="p1"></div></div>
       <div class="win queue"><header class="title"><h2>Trasferimenti</h2></header><div id="jobs"><p class="none">Nessun trasferimento. Scegli i file e premi F5 per copiarli nell'altro pannello.</p></div></div>
@@ -71,6 +74,7 @@
 <script src="vendor/addon-fit.js"></script>
 <script src="icone-vetro.js"></script>
 <script src="icons.js"></script>
+<script src="demo-salute.js"></script>
 <script src="demo.js"></script>
 <script src="backend.js"></script>
 <script src="dialogs.js"></script>
@@ -86,6 +90,7 @@
 <script src="assistente.js"></script>
 <script src="dock.js"></script>
 <script src="quadro.js"></script>
+<script src="salute.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

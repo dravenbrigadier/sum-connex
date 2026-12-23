@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.7.1-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.7.1">
+  <img src="https://img.shields.io/badge/version-0.8.0-c08000?style=for-the-badge&labelColor=00007b" alt="Version 0.8.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="MIT license"></a>
@@ -26,7 +26,7 @@
 ---
 
 > [!NOTE]
-> **Version 0.7.1.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
+> **Version 0.8.0.** SSH, Telnet, serial and TCP terminals, SFTP files, Windows shares, direct editing, the control panel, configuration backups and a local AI assistant work. The interface is in Italian for now. The rest follows the [roadmap](#roadmap).
 
 ## At a glance
 
@@ -55,6 +55,10 @@ Demo images, in Italian: devices, addresses and files are made up.
 <td><img src="docs/screenshots/07-assistente.jpg" alt="Assistant beside the terminal"></td>
 </tr>
 <tr>
+<td><img src="docs/screenshots/12-salute.jpg" alt="Health report"></td>
+<td><img src="docs/screenshots/13-procedura.jpg" alt="Guided procedure"></td>
+</tr>
+<tr>
 <td><img src="docs/screenshots/08-classico.jpg" alt="Classic look"></td>
 <td><img src="docs/screenshots/09-vt220.jpg" alt="DEC VT220 font"></td>
 </tr>
@@ -77,6 +81,7 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 - **Backups**: files, folders or command output, on a schedule, with comparison and restore. Stored unencrypted on the PC.
 - **Address book and network**: grouped devices, web panel shortcut, port search on a private network, only on request.
 - **Wake on LAN**: turn a device on from its card, the control panel or a failed terminal connection; the MAC address is detected with one click.
+- **Health**: read-only check-ups (disks, RAID, temperature, services, updates, open ports) judged by built-in rules; anything it cannot read is reported as unverified. A diary predicts when a disk fills up. The local AI explains the findings and every sentence is checked against the data it cites. Guided procedures run one approved step at a time; switches are never touched.
 - **Security**: secrets in Windows Credential Manager, connection blocked if a host key changes, outdated ciphers enabled one device at a time, no telemetry, no account.
 - **Coming next**: more file protocols, resume, folder synchronisation, port forwarding, jump hosts, PuTTY and WinSCP import.
 

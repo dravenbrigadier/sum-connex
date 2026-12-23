@@ -22,9 +22,9 @@ const Quadro=(()=>{
    if(p.up){if(n>=2&&alarm&&was.has(d.id))note(name+' risponde di nuovo',true);was.add(d.id);bad.set(d.id,0)}else{bad.set(d.id,n+1);if(n+1===2&&was.has(d.id)&&alarm&&!Wol.busy(d.id))note(name+' non risponde più',false)}
    if(!seen||document.body.dataset.view==='quadro')draw()}))}finally{busy=false}draw()}
  // Sezione aperta: ogni 15 secondi. Chiusa: ogni minuto, solo se servono gli avvisi.
- function plan(){clearInterval(t);t=null;const L=list().length;if(!L)return;if(seen)t=setInterval(tick,15000);else if(alarm)t=setInterval(tick,60000);else Api.call('probe_stop')}
+ function plan(){clearInterval(t);t=null;const L=list().length;if(!L)return;if(seen)t=setInterval(tick,15000);else t=setInterval(alarm?tick:()=>tick().then(()=>Api.call('probe_stop')),alarm?60000:900000);if(!seen&&!alarm)Api.call('probe_stop')}
  async function pick(){const C=devices.filter(d=>d.proto!=='serial');if(!C.length)return say('Quadro','Lo schedario è vuoto: aggiungi prima gli apparecchi dalla sezione Rete.');
   const r=await Dlg.open({title:'Apparecchi nel quadro',html:C.map((d,i)=>`<label class="chk"><input type="checkbox" name="w${i}" ${d.watch?'checked':''}>${esc(d.name||d.host)}</label>`).join('')+'<p>Di quelli con SSH si vedono anche carico, memoria, temperatura e dischi. Serve aver ricordato la password, o usare una chiave.</p>',buttons:[['ok','Salva'],['','Annulla']]});if(!r)return;
   for(const[i,d]of C.entries())if(!!d.watch!==r['w'+i])try{devices=await Api.call('book_put',{device:{...d,watch:r['w'+i]}})}catch(e){fail(e)}refresh()}
- function refresh(){plan();draw();if(seen||alarm)tick()}
+ function refresh(){plan();draw();tick()}
  return{refresh,draw:()=>draw(),view:v=>{seen=v;if(v){status(list().length===1?'1 apparecchio nel quadro':`${list().length} apparecchi nel quadro`,'Aggiornato ogni 15 secondi');draw();tick()}plan()},start:()=>{plan();if(alarm)setTimeout(tick,4000)}}})();

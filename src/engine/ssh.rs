@@ -83,6 +83,33 @@ pub async fn exec(conn: &Conn, cmd: &str, limit: usize, secs: u64) -> Res<(Vec<u
     tokio::time::timeout(Duration::from_secs(secs), run).await.map_err(|_| "L'apparecchio non ha risposto in tempo.".to_string())?
 }
 
+/// Comando lungo: tiene solo l'ultima parte della risposta, errori compresi. Non può fare domande.
+pub async fn exec_tail(conn: &Conn, cmd: &str, keep: usize, max: Duration) -> Res<(Vec<u8>, Option<u32>)> {
+    let run = async {
+        let mut ch = conn.handle.channel_open_session().await.map_err(err)?;
+        ch.exec(true, cmd).await.map_err(err)?;
+        let _ = ch.eof().await;
+        let (mut out, mut code) = (vec![], None);
+        while let Some(m) = ch.wait().await {
+            match m {
+                russh::ChannelMsg::Data { data } | russh::ChannelMsg::ExtendedData { data, .. } => {
+                    out.extend_from_slice(&data);
+                    if out.len() > keep * 2 {
+                        out.drain(..out.len() - keep);
+                    }
+                }
+                russh::ChannelMsg::ExitStatus { exit_status } => code = Some(exit_status),
+                russh::ChannelMsg::Failure => return Err("L'apparecchio non accetta comandi singoli.".to_string()),
+                _ => {}
+            }
+        }
+        let n = out.len().saturating_sub(keep);
+        out.drain(..n);
+        Ok((out, code))
+    };
+    tokio::time::timeout(max, run).await.map_err(|_| "Il comando dura da troppo: controllalo dal terminale.".to_string())?
+}
+
 pub struct Client {
     core: Arc<Core>,
     quiet: bool,

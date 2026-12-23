@@ -3,8 +3,12 @@
 pub mod ai;
 pub mod book;
 pub mod copies;
+pub mod diario;
 pub mod files;
+pub mod medico;
 pub mod monitor;
+pub mod procedura;
+pub mod salute;
 pub mod scan;
 pub mod secrets;
 pub mod serial;
@@ -48,6 +52,8 @@ pub struct Core {
     pub copies: tokio::sync::Mutex<()>,
     pub ai_stop: std::sync::atomic::AtomicU64,
     pub ai_last: std::sync::Mutex<Option<String>>,
+    pub diary: Mutex<HashMap<String, diario::Live>>,
+    pub plans: Mutex<HashMap<u64, procedura::Plan>>,
 }
 
 impl Core {
@@ -67,6 +73,8 @@ impl Core {
             watched: Default::default(),
             copies: Default::default(),
             ai_stop: Default::default(), ai_last: Default::default(),
+            diary: Default::default(),
+            plans: Default::default(),
         }))
     }
 

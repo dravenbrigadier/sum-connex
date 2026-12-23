@@ -43,6 +43,17 @@ pub struct Device {
     /// Si può accendere dalla rete; uno o più indirizzi MAC
     pub wake: bool,
     pub mac: String,
+    /// "Non toccare": si guarda soltanto da fuori, senza consigli con comandi né procedure
+    pub locked: bool,
+    /// Cose che la visita segnala ma che l'utente vuole così
+    pub wanted: Vec<Wanted>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Wanted {
+    pub id: String,
+    pub why: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -56,6 +67,14 @@ pub struct Command {
 impl Device {
     pub fn port_or(&self, default: u16) -> u16 {
         if self.port == 0 { default } else { self.port }
+    }
+    /// Gli switch non si toccano mai: un errore lì stacca dalla rete.
+    pub fn hands_off(&self) -> bool {
+        self.locked || self.icon == "sw"
+    }
+    /// Indirizzo, ricavato dal pannello web se manca
+    pub fn address(&self) -> String {
+        if self.host.trim().is_empty() { self.web.split("://").nth(1).and_then(|x| x.split(['/', ':']).next()).unwrap_or("").to_string() } else { self.host.trim().to_string() }
     }
     pub fn label(&self) -> &str {
         if self.name.is_empty() { &self.host } else { &self.name }
@@ -82,10 +101,14 @@ pub struct Options {
     pub ai_model: String,
     /// "" = automatico, "openai" o "anthropic"
     pub ai_api: String,
+    /// Riepilogo del mattino: spento finché l'utente non lo accende
+    pub morning: bool,
+    /// Giorno dell'ultimo riepilogo, "2026-12-23"
+    pub morning_last: String,
 }
 impl Default for Options {
     fn default() -> Self {
-        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new(), ai_api: String::new() }
+        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new(), ai_api: String::new(), morning: false, morning_last: String::new() }
     }
 }
 

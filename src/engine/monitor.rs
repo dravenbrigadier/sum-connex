@@ -28,7 +28,7 @@ pub struct Probe {
 }
 
 /// Solo lettura, con comandi presenti anche su BusyBox e Synology.
-const SCRIPT: &str = "echo @l; cat /proc/loadavg; echo @c; grep -c ^processor /proc/cpuinfo; echo @m; cat /proc/meminfo; echo @u; cat /proc/uptime; echo @t; cat /sys/class/thermal/thermal_zone*/temp /sys/class/hwmon/hwmon*/temp*_input 2>/dev/null; echo @d; df -Pk 2>/dev/null; echo @e";
+pub const SCRIPT: &str = "echo @l; cat /proc/loadavg; echo @c; grep -c ^processor /proc/cpuinfo; echo @m; cat /proc/meminfo; echo @u; cat /proc/uptime; echo @t; cat /sys/class/thermal/thermal_zone*/temp /sys/class/hwmon/hwmon*/temp*_input 2>/dev/null; echo @d; df -Pk 2>/dev/null; echo @e";
 
 pub fn parse(t: &str, p: &mut Probe) {
     let sec = |k: &str| t.split(&format!("@{k}\n")).nth(1).unwrap_or("").split("\n@").next().unwrap_or("");
@@ -77,7 +77,7 @@ fn port(d: &Device) -> Option<u16> {
 /// Acceso con il servizio attivo (`true`), acceso senza (`false`), nessuna risposta (`None`).
 pub async fn alive(d: &Device) -> Option<bool> {
     let port = port(d)?;
-    let host = if d.host.trim().is_empty() { d.web.split("://").nth(1).and_then(|x| x.split(['/', ':']).next()).unwrap_or("").to_string() } else { d.host.trim().to_string() };
+    let host = d.address();
     match tokio::time::timeout(Duration::from_secs(4), tokio::net::TcpStream::connect((host.as_str(), port))).await {
         Ok(Ok(_)) => Some(true),
         // Un rifiuto è comunque una risposta: l'apparecchio è acceso
@@ -87,6 +87,12 @@ pub async fn alive(d: &Device) -> Option<bool> {
 }
 
 pub async fn probe(core: &Arc<Core>, d: &Device) -> Probe {
+    let p = look(core, d).await;
+    super::diario::record(core, d, &p);
+    p
+}
+
+async fn look(core: &Arc<Core>, d: &Device) -> Probe {
     let mut p = Probe { id: d.id.clone(), time: now(), ..Default::default() };
     if port(d).is_none() {
         p.note = "Una porta seriale non si può controllare a distanza.".into();

@@ -1,5 +1,16 @@
 # Novità
 
+## 0.8.0 (23 dicembre 2026)
+
+- **Salute**, una sezione nuova: la visita controlla dischi, RAID, temperature, servizi, errori, aggiornamenti e porte aperte. Legge soltanto e dice chiaramente che cosa non ha potuto verificare.
+- **Consigli** con il comando pronto, il rischio e come tornare indietro. Il comando si scrive nel terminale: Invio lo premi tu.
+- **Referto con l'IA locale**: ogni frase cita il dato da cui nasce e il programma segnala quelle che non tornano.
+- **Diario** con grafici, previsione di quando un disco si riempie e avviso se un apparecchio scalda più del solito.
+- **Che cosa è cambiato**: riavvii, porte, servizi, programmi e configurazioni in ordine di tempo, con la causa probabile secondo l'IA.
+- **Riepilogo del mattino**, da accendere se lo vuoi: avvisa solo se c'è qualcosa di nuovo o grave.
+- **Procedure guidate**: l'IA prepara i passi, il programma rifiuta quelli pericolosi e tu approvi gli altri uno per uno.
+- **Scelte volute**, per non ricevere avvisi su ciò che hai deciso tu, e **Non toccare**, per gli apparecchi da guardare solo da fuori. Per gli switch vale sempre.
+
 ## 0.7.1 (23 dicembre 2026)
 
 - **Password e chiavi si salvano anche quando il Gestore credenziali di Windows è pieno** ("Windows error code 8"): in quel caso vanno in un file cifrato da Windows, leggibile solo dal tuo utente su quel computer.

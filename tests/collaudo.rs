@@ -5,7 +5,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::Value;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
-use sumconnex::engine::{ai, book::Device, copies, files, monitor, scan, secrets::Secrets, session, ssh, transfer, wol, Core, Ui};
+use sumconnex::engine::{ai, book::{Device, Wanted}, copies, diario, medico, procedura, salute, files, monitor, scan, secrets::Secrets, session, ssh, transfer, wol, Core, Ui};
 
 type Reply = Box<dyn Fn(&Value) -> Option<Vec<String>> + Send + Sync>;
 #[derive(Clone)]
@@ -632,4 +632,109 @@ async fn ia_su_qualsiasi_porta_e_formato() {
     })
     .await
     .unwrap();
+}
+
+/// Un'IA che risponde sempre la stessa cosa e ricorda le domande.
+fn ia_che_dice(cosa: String) -> (String, Arc<Mutex<Vec<String>>>) {
+    use std::io::{Read, Write};
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", l.local_addr().unwrap());
+    let log: Arc<Mutex<Vec<String>>> = Default::default();
+    let g = log.clone();
+    std::thread::spawn(move || for s in l.incoming() {
+        let mut s = s.unwrap();
+        let mut q = vec![];
+        let mut b = vec![0; 65536];
+        loop {
+            let n = s.read(&mut b).unwrap_or(0);
+            q.extend_from_slice(&b[..n]);
+            let t = String::from_utf8_lossy(&q).into_owned();
+            let Some(h) = t.find("\r\n\r\n") else { if n == 0 { break } else { continue } };
+            let len: usize = t.to_lowercase().split("content-length: ").nth(1).and_then(|x| x.split("\r\n").next()?.parse().ok()).unwrap_or(0);
+            if n == 0 || q.len() >= h + 4 + len { break }
+        }
+        let t = String::from_utf8_lossy(&q).into_owned();
+        let (ct, body) = if t.starts_with("GET /v1/models") { ("application/json", r#"{"data":[{"id":"m"}]}"#.to_string()) } else if t.starts_with("GET") { ("application/json", "{}".into()) } else {
+            g.lock().unwrap().push(t);
+            ("text/event-stream", format!("data: {}\n\ndata: [DONE]\n\n", serde_json::json!({"choices":[{"delta":{"content":cosa}}]})))
+        };
+        let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Type: {ct}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+    });
+    (url, log)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn visita_e_referto() {
+    let (c, _f, _d) = setup(true, std_reply);
+    let mut d = dev("a", "ssh", 2201);
+    d.watch = true;
+    d.wanted = vec![Wanted { id: "accessi".into(), why: "prova".into() }];
+    c.book.put(d.clone()).unwrap();
+    let v = salute::visit(&c, &d, false).await.unwrap();
+    for i in &v.items { println!("{:5} {:28} {} | {}", i.state, i.id, i.title, i.data.replace('\n', " / ")) }
+    let st = |id: &str| v.items.iter().find(|i| i.id == id).map(|i| i.state.clone()).unwrap_or_default();
+    assert_eq!(st("sistema"), "ok");
+    assert!(v.items.iter().any(|i| i.id.starts_with("spazio:")));
+    assert_eq!(st("accessi"), "unk");
+    assert!(v.items.last().unwrap().wanted.is_some());
+    assert!(v.facts.ports.contains_key(&2201));
+    // Seconda visita: la porta nuova è un cambiamento
+    let _l = std::net::TcpListener::bind("0.0.0.0:23999").unwrap();
+    salute::visit(&c, &d, true).await.unwrap();
+    let ch = diario::changes(&c, &d, 7, 0);
+    assert!(ch.iter().any(|x| x.text.contains("23999")), "{ch:?}");
+    // Il referto cita i fatti; quello che non torna viene segnato
+    let (url, log) = ia_che_dice("# In breve\nTutto bene [1].\nIl disco ha 99999 errori [1].".into());
+    c.book.set_options(|o| { o.ai = true; o.ai_url = url.clone(); o.ai_api = "openai".into() }).unwrap();
+    let k = c.clone();
+    let r = tokio::task::spawn_blocking(move || medico::report(&k, 1, "a", "")).await.unwrap().unwrap();
+    assert_eq!(r.lines.iter().map(|l| l.state.as_str()).collect::<Vec<_>>(), ["titolo", "ok", "inventato"]);
+    assert!(log.lock().unwrap()[0].contains("voluto dal proprietario: prova"));
+    // Riepilogo del mattino: una volta al giorno, e solo se acceso
+    assert!(medico::morning(&c, "2026-12-23", false).await.unwrap().is_none());
+    c.book.set_options(|o| o.morning = true).unwrap();
+    assert_eq!(medico::morning(&c, "2026-12-23", false).await.unwrap().unwrap().rows[0].name, d.label());
+    assert!(medico::morning(&c, "2026-12-23", false).await.unwrap().is_none());
+    // Misure nel diario
+    monitor::probe(&c, &d).await;
+    assert_eq!(diario::rows(&c, "a").len(), 1);
+    // Non toccare: nessun accesso, nessun comando proposto
+    d.locked = true;
+    let v = salute::visit(&c, &d, false).await.unwrap();
+    assert!(v.hands_off && v.items.iter().all(|i| i.advice.is_none()) && v.facts.system == "Visto da fuori");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn procedura_un_passo_alla_volta() {
+    let (c, _f, _d) = setup(true, std_reply);
+    let d = dev("a", "ssh", 2201);
+    c.book.put(d.clone()).unwrap();
+    let mut sw = dev("s", "ssh", 2201);
+    sw.icon = "sw".into();
+    c.book.put(sw.clone()).unwrap();
+    let steps = r#"[{"titolo":"Prova","dove":1,"comando":"rm -f /tmp/proc-prova; echo fatto > /tmp/proc-prova"},{"titolo":"Errore","comando":"ls /non-esiste"},{"titolo":"Lento","comando":"sleep 30"},{"titolo":"Male","comando":"rm -rf /"}]"#;
+    let (url, log) = ia_che_dice(steps.into());
+    c.book.set_options(|o| { o.ai = true; o.ai_url = url; o.ai_api = "openai".into() }).unwrap();
+    let k = c.clone();
+    let (a, b) = tokio::task::spawn_blocking(move || (procedura::plan(&k, 1, "fai", &[d]), procedura::plan(&k, 2, "fai", &[sw]))).await.unwrap();
+    assert!(b.unwrap_err().contains("Non toccare"));
+    assert_eq!(log.lock().unwrap().len(), 1);
+    let p = a.unwrap();
+    let cmd = |i: usize| p.steps[i].cmd.clone();
+    // Fuori ordine o diverso da quello mostrato: rifiutato
+    assert!(procedura::run(&c, p.id, 1, &cmd(1)).await.is_err());
+    assert!(procedura::run(&c, p.id, 0, "echo altro").await.is_err());
+    assert_eq!(procedura::run(&c, p.id, 0, &cmd(0)).await.unwrap().next, 1);
+    assert_eq!(std::fs::read_to_string("/tmp/proc-prova").unwrap(), "fatto\n");
+    let r = procedura::run(&c, p.id, 1, &cmd(1)).await.unwrap();
+    assert!(!r.ok && r.next == 1 && r.text.contains("non-esiste"));
+    assert_eq!(procedura::skip(&c, p.id, 1).unwrap(), 2);
+    let (k, id) = (c.clone(), p.id);
+    tokio::spawn(async move { tokio::time::sleep(Duration::from_secs(1)).await; procedura::halt(&k, id) });
+    let t = Instant::now();
+    assert!(procedura::run(&c, p.id, 2, "sleep 30").await.unwrap_err().starts_with("Fermato"));
+    assert!(t.elapsed() < Duration::from_secs(5));
+    procedura::skip(&c, p.id, 2).unwrap();
+    assert!(procedura::run(&c, p.id, 3, "rm -rf /").await.unwrap_err().contains("non si esegue"));
+    assert!(diario::changes(&c, &c.book.devices()[0], 7, 0).iter().any(|x| x.kind == "procedura"));
 }

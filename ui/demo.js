@@ -75,5 +75,6 @@ const cmd={
  update_install:async()=>{for(let i=1;i<=20;i++){await wait(60);on('update',{done:i*25e4,total:5e6})}throw'Nella dimostrazione non si installa niente.'},
  scan_net:async()=>{for(let i=1;i<=10;i++){await wait(110);on('scan',{done:i*25,total:254});if(i===4)on('found',{host:'192.168.1.31',ports:[445,3389]});if(i===8)on('found',{host:'192.168.1.80',ports:[80,8080]})}return 2}
 };
+Object.assign(cmd,DemoSalute((e,x)=>on(e,x),()=>devices));
 return{demo:true,call:async(c,a={})=>cmd[c]?structuredClone(await cmd[c](a)??null):null,listen:f=>{on=f},pickFile:async()=>'C:\\Casa\\chiave.ppk'};
 })();
