@@ -1,10 +1,16 @@
 // Terminale: una sessione per etichetta, tutte nello stesso monitor.
 const Term=(()=>{
  const PH={verde:['#4dff88','77,255,136'],ambra:['#ffb52e','255,170,40'],bianco:['#e6f0ff','205,222,255'],colore:['#d8e2dc','120,200,190']};
- const S=new Map();let cur=null,n=0,fontReady=Promise.all(['24px VT323','24px F3270','400 24px Nitido','700 24px Nitido'].flatMap(f=>[document.fonts.load(f),document.fonts.load(f,'─')])).catch(()=>{});
+ const S=new Map();let cur=null,n=0,fontReady=Promise.all(['24px VT323','24px F3270','28px MDA','28px VT220','28px CGA','28px EGA','28px VGA','400 24px Nitido','700 24px Nitido'].flatMap(f=>[document.fonts.load(f),document.fonts.load(f,'─')])).catch(()=>{});
  // [famiglia, scala per avere la stessa altezza, spessore del grassetto]
- const CAR={Nitido:['Nitido',.77,'700'],'3270':['F3270',.92,'400'],Pixel:['VT323',1,'400']};let car=CAR[store.get('font')]?store.get('font'):'Nitido';
- const look=()=>({fontFamily:CAR[car][0]+', monospace',fontSize:Math.round(size*CAR[car][1]*2)/2,fontWeight:'400',fontWeightBold:CAR[car][2]});
+ // Per i caratteri originali il quarto valore è il numero di righe di punti: la misura scatta
+ // su passi interi, così ogni punto cade sui pixel dello schermo come sul fascio di allora
+ const CAR={'IBM 5151 (1981)':['MDA',1,'400',14],'DEC VT220 (1983)':['VT220',1,'400',10],'IBM CGA (1981)':['CGA',1,'400',8],'IBM EGA (1984)':['EGA',1,'400',14],'IBM VGA (1987)':['VGA',1,'400',16],'IBM 3270':['F3270',.92,'400'],'Pixel':['VT323',1,'400'],'Nitido':['Nitido',.77,'700']};let car=CAR[store.get('car')]?store.get('car'):'IBM 5151 (1981)';
+ const look=()=>{const[f,k,b,rows]=CAR[car],q=devicePixelRatio||1;let px=Math.round(size*k*2)/2,pitch=4;
+  if(rows){const st=rows>12?.5:1,n=Math.max(1,Math.round(size*1.12*q/rows/st)*st);px=rows*n/q;pitch=n/q}
+  // Le righe scure del monitor cadono tra una riga di punti e l'altra
+  const r=document.documentElement.style;r.setProperty('--pitch',(rows&&pitch>=2?pitch:4)+'px');
+  return{fontFamily:f+', monospace',fontSize:px,fontWeight:'400',fontWeightBold:b}};
  let deflt=store.get('ph','verde'),size=store.get('size',innerWidth<900?18:24);
  const led=(id,ms=90)=>{const e=$(id);e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),ms)};
  const ph=()=>S.get(cur)?.ph||deflt;
@@ -46,7 +52,7 @@ const Term=(()=>{
  knob('#lum','lum',v=>document.documentElement.style.setProperty('--lum',v/100));knob('#scan','scan',v=>document.documentElement.style.setProperty('--scan',v/100));
  const restyle=()=>{for(const s of S.values())s.t.options=look();S.get(cur)?.fit.fit()};
  $('#size').value=size;$('#size').oninput=e=>{size=+e.target.value;store.set('size',size);restyle()};
- $('#car').textContent=car;$('#car').onclick=()=>{const k=Object.keys(CAR);car=k[(k.indexOf(car)+1)%k.length];store.set('font',car);$('#car').textContent=car;restyle();S.get(cur)?.t.focus()};
+ $('#car').innerHTML=Object.keys(CAR).map(k=>`<option ${k===car?'selected':''}>${k}</option>`).join('');$('#car').onchange=e=>{car=e.target.value;store.set('car',car);restyle();S.get(cur)?.t.focus()};
  new ResizeObserver(()=>{if(document.body.dataset.view==='terminale')S.get(cur)?.fit.fit()}).observe($('#screens'));
  theme();tapes();
  return{open,show:()=>show(cur),current:()=>{const s=S.get(cur);return s?{d:s.d,cwd:s.cwd,open:s.state==='open'}:null},

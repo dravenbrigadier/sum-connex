@@ -1,3 +1,13 @@
+@font-face{font-family:MDA;src:url(fonts/mda-box.woff2)}
+@font-face{font-family:MDA;src:url(fonts/mda.woff2)}
+@font-face{font-family:VT220;src:url(fonts/vt220-box.woff2)}
+@font-face{font-family:VT220;src:url(fonts/vt220.woff2)}
+@font-face{font-family:CGA;src:url(fonts/cga-box.woff2)}
+@font-face{font-family:CGA;src:url(fonts/cga.woff2)}
+@font-face{font-family:EGA;src:url(fonts/ega-box.woff2)}
+@font-face{font-family:EGA;src:url(fonts/ega.woff2)}
+@font-face{font-family:VGA;src:url(fonts/vga-box.woff2)}
+@font-face{font-family:VGA;src:url(fonts/vga.woff2)}
 @font-face{font-family:VT323;font-weight:400;src:url(fonts/vt323.woff2)}
 @font-face{font-family:VT323;font-weight:400;src:url(fonts/vt323-box.woff2);unicode-range:U+2500-259F}
 @font-face{font-family:F3270;font-weight:400;src:url(fonts/f3270.woff2)}
@@ -94,10 +104,10 @@ main>section{grid-area:1/1;display:none;min-height:0}
 .glass{position:absolute;inset:0;pointer-events:none;background:
  radial-gradient(ellipse 60% 30% at 30% 4%,#ffffff1c,transparent),
  radial-gradient(ellipse at center,transparent 58%,#000b 100%),
- repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,var(--scan)) 2px 4px)}
+ repeating-linear-gradient(transparent 0 calc(var(--pitch,4px)/2),rgba(0,0,0,var(--scan)) calc(var(--pitch,4px)/2) var(--pitch,4px)) 0 24px}
 .glass::after{content:"";position:absolute;left:0;right:0;height:22%;background:linear-gradient(transparent,rgba(var(--glow),.05),transparent);animation:roll 7s linear infinite}
 @keyframes roll{from{top:-25%}to{top:105%}}
-.chin{display:flex;align-items:center;gap:26px;padding:14px 10px 18px;flex:none;color:#3b3320;flex-wrap:wrap}
+.chin{display:flex;align-items:center;gap:14px 20px;padding:14px 10px 18px;flex:none;color:#3b3320;flex-wrap:wrap}
 .badge{border:0;cursor:pointer;font:inherit;display:flex;align-items:center;gap:10px;background:linear-gradient(#35312a,#1c1a16);color:#e9dfc4;padding:6px 14px 6px 8px;border-radius:4px;box-shadow:0 1px 0 #fff9;font-size:16px}
 .badge i{width:26px;height:26px}
 .leds{display:flex;gap:16px;font-size:13px}
@@ -105,10 +115,10 @@ main>section{grid-area:1/1;display:none;min-height:0}
 .leds span::before{content:"";width:18px;height:8px;border-radius:2px;background:#521410;box-shadow:inset 0 1px 2px #000}
 .leds .on::before{background:#ff3b22;box-shadow:0 0 9px #ff5a3c}
 .phos{display:flex}
-.car{margin-left:auto;display:grid;gap:4px;font-size:13px}.car button{padding:4px 12px;min-width:84px;background:#d9cfb2;color:inherit;border:1px solid #544a30;box-shadow:inset 1px 1px 0 #fff,inset -1px -2px 0 #8b7f5d;font-size:13px;cursor:pointer}
+.car{margin-left:auto;display:grid;gap:4px;font-size:13px}.car select{padding:3px 4px;width:148px;font:inherit;background:#d9cfb2;color:inherit;border:1px solid #544a30;box-shadow:inset 1px 1px 0 #fff,inset -1px -2px 0 #8b7f5d;font-size:13px;cursor:pointer}
 .phos button{padding:9px 13px;background:#d9cfb2;box-shadow:inset 1px 1px 0 #fff,inset -1px -2px 0 #8b7f5d;border-color:#544a30;border-radius:0;font-size:13px}
 .phos button[aria-pressed=true]{background:#3b3320;color:#f1e8cd;box-shadow:inset 0 2px 4px #000}
-.knob{display:grid;gap:5px;font-size:13px;width:104px}
+.knob{display:grid;gap:5px;font-size:13px;width:92px}
 .knob input{appearance:none;width:100%;height:16px;margin:0;background:linear-gradient(#574d35,#574d35) center/100% 4px no-repeat}
 .knob input::-webkit-slider-thumb{appearance:none;width:12px;height:20px;background:linear-gradient(90deg,#222,#666 50%,#222);border-radius:2px;cursor:pointer}
 
@@ -254,9 +264,11 @@ dialog::backdrop{background:#0008}
 /* altri monitor */
 [data-case=nero] #terminale .crt{background:linear-gradient(100deg,#0000 60%,#0005),linear-gradient(#3b3d40,#26282a 70%,#17181a);box-shadow:inset 0 2px 1px #fff3,inset 0 -8px 14px #000a,0 30px 50px #000c}
 [data-case=nero] #terminale .chin{color:#c9ccd0}[data-case=nero] #terminale .vents{background:repeating-linear-gradient(90deg,#0c0d0e 0 5px,#0000 5px 14px)}[data-case=nero] #terminale .knob input{background:linear-gradient(#0c0d0e,#0c0d0e) center/100% 4px no-repeat}
-[data-case=nero] #terminale .crt{border-radius:10px}[data-case=nero] #terminale .phos button,[data-case=nero] #terminale .car button{color:#2a2618}[data-case=nero] #terminale .phos button[aria-pressed=true]{color:#f1e8cd}
+[data-case=nero] #terminale .crt{border-radius:10px}[data-case=nero] #terminale .phos button,[data-case=nero] #terminale .car select{color:#2a2618}[data-case=nero] #terminale .phos button[aria-pressed=true]{color:#f1e8cd}
 [data-case=legno] #terminale .crt{border-radius:14px;background:linear-gradient(100deg,#0000 55%,#0004),repeating-linear-gradient(2deg,#0000 0 9px,#3d1f0c2e 9px 10px,#0000 10px 23px,#3d1f0c40 23px 25px),repeating-linear-gradient(1deg,#8a5228 0 34px,#7b4722 34px 61px,#93592d 61px 90px);box-shadow:inset 0 2px 1px #ffd9a855,inset 0 0 0 3px #3a1d0b,0 30px 50px #000c}
-[data-case=legno] #terminale .chin{color:#ffe9c9}[data-case=legno] #terminale .vents{background:repeating-linear-gradient(90deg,#2a1407 0 5px,#0000 5px 14px)}[data-case=legno] #terminale .knob input{background:linear-gradient(#2a1407,#2a1407) center/100% 4px no-repeat}[data-case=legno] #terminale .phos button,[data-case=legno] #terminale .car button{color:#2a2618}[data-case=legno] #terminale .phos button[aria-pressed=true]{color:#f1e8cd}
+[data-case=legno] #terminale .chin{color:#ffe9c9}[data-case=legno] #terminale .vents{background:repeating-linear-gradient(90deg,#2a1407 0 5px,#0000 5px 14px)}[data-case=legno] #terminale .knob input{background:linear-gradient(#2a1407,#2a1407) center/100% 4px no-repeat}[data-case=legno] #terminale .phos button,[data-case=legno] #terminale .car select{color:#2a2618}[data-case=legno] #terminale .phos button[aria-pressed=true]{color:#f1e8cd}
 [data-case=arancio] #terminale .crt{border-radius:64px;background:linear-gradient(100deg,#0000 60%,#0002),linear-gradient(#ff8a2b,#ee6a12 70%,#c9500a);box-shadow:inset 0 4px 2px #ffd9b088,inset 0 -10px 16px #7a2c0070,0 30px 50px #000c}[data-case=arancio] #terminale .chin{color:#3a1500;padding-left:26px;padding-right:26px}[data-case=arancio] #terminale .vents{background:repeating-linear-gradient(90deg,#7a2c00 0 5px,#0000 5px 14px)}
-@media(max-width:1560px){.docked .badge span{display:none}.docked .chin{column-gap:18px}}@media(max-width:1250px){.docked .leds{display:none}}
+@media(max-width:1560px){.docked .badge span,.docked .leds{display:none}.docked .chin{column-gap:13px}.docked .knob{width:70px}.docked .phos button{padding:9px 9px}.docked .car select{width:136px}}
 @media(max-width:900px){#terminale{flex-direction:column}#dock{width:100%;height:46%}.tbar{margin:0 10px -7px;flex-wrap:wrap}.qg{grid-template-columns:minmax(0,1fr)}.cr{grid-template-columns:1fr}.vr{grid-template-columns:1fr 1fr}}
+
+.proto button{margin-left:10px;font:inherit;padding:1px 9px;border:1px solid #000;background:var(--face);color:#000;cursor:pointer}

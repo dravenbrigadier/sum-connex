@@ -1,0 +1,4 @@
+mda, cga, ega, vga: caratteri delle schede video IBM MDA (1981), CGA (1981), EGA (1984) e VGA (1987).
+I punti vengono dalla raccolta di VileR, https://github.com/viler-int10h/vga-text-mode-fonts (int10h.org),
+e sono convertiti da tools/rom.py. Le maiuscole accentate, assenti nelle ROM, sono composte dallo script.
+IBM è un marchio di International Business Machines Corporation. Il progetto non è affiliato a IBM.

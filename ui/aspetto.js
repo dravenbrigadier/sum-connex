@@ -9,6 +9,8 @@ const Sfx=(()=>{let ac=null,on=store.get('snd',false);
   alarm:()=>{for(let i=0;i<3;i++){tone(880,i*.3,.13,.07,'square');tone(660,i*.3+.14,.13,.07,'square')}}}})();
 
 const Look=(()=>{
+ const skin=v=>{document.body.dataset.skin=v;store.set('skin',v);$$('svg[data-n]').forEach(s=>s.outerHTML=icon(s.dataset.n))};
+ $('#skin').onclick=()=>skin(document.body.dataset.skin==='vetro'?'classico':'vetro');
  const CASES=['avorio','nero','legno','arancio'],NAMES={avorio:'Avorio',nero:'Nero da laboratorio',legno:'Legno anni 70',arancio:'Arancio pop'};
  let c=store.get('case','avorio');if(!CASES.includes(c))c='avorio';document.body.dataset.case=c;
  $('#case').onclick=()=>{c=CASES[(CASES.indexOf(c)+1)%CASES.length];document.body.dataset.case=c;store.set('case',c);Sfx.switch();status('Monitor: '+NAMES[c])};
@@ -21,4 +23,4 @@ const Look=(()=>{
   s.innerHTML=`<filter id="tubo" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${cv.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${(K*2).toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   e.style.filter='url(#tubo)'}
  new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,120)}).observe(scr());
- return{curve:v=>{on=v;store.set('curve',v);build()}}})();
+ return{skin,curve:v=>{on=v;store.set('curve',v);build()}}})();
