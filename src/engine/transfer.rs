@@ -175,13 +175,21 @@ impl Job {
         let mut rd = from.reader(a).await?;
         let mut wr = to.writer(b).await?;
         let mut n = 0u64;
-        loop {
-            self.check()?;
-            let Some(c) = rd.next().await? else { break };
-            wr.write(&c).await?;
-            n += c.len() as u64;
-            self.done.fetch_add(c.len() as u64, Relaxed);
-            self.progress();
+        let r: Res<()> = async {
+            loop {
+                self.check()?;
+                let Some(c) = rd.next().await? else { return Ok(()) };
+                wr.write(&c).await?;
+                n += c.len() as u64;
+                self.done.fetch_add(c.len() as u64, Relaxed);
+                self.progress();
+            }
+        }
+        .await;
+        if let Err(e) = r {
+            // Va chiuso prima di cancellarlo: finché è aperto un server SMB rifiuta
+            wr.abandon().await;
+            return Err(e);
         }
         wr.finish().await?;
         Ok(n)

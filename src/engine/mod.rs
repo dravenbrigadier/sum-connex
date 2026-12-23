@@ -47,6 +47,7 @@ pub struct Core {
     pub watched: Mutex<HashMap<String, Arc<ssh::Conn>>>,
     pub copies: tokio::sync::Mutex<()>,
     pub ai_stop: std::sync::atomic::AtomicU64,
+    pub ai_last: std::sync::Mutex<Option<String>>,
 }
 
 impl Core {
@@ -65,7 +66,7 @@ impl Core {
             quiet: Default::default(),
             watched: Default::default(),
             copies: Default::default(),
-            ai_stop: Default::default(),
+            ai_stop: Default::default(), ai_last: Default::default(),
         }))
     }
 

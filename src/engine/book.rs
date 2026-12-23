@@ -80,10 +80,12 @@ pub struct Options {
     pub ai: bool,
     pub ai_url: String,
     pub ai_model: String,
+    /// "" = automatico, "openai" o "anthropic"
+    pub ai_api: String,
 }
 impl Default for Options {
     fn default() -> Self {
-        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new() }
+        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new(), ai_api: String::new() }
     }
 }
 

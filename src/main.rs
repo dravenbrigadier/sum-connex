@@ -297,15 +297,29 @@ fn probe_stop(c: C) {
 #[tauri::command]
 async fn ai_find(c: C<'_>) -> Res<Value> {
     let k = c.inner().clone();
-    let found = tokio::task::spawn_blocking(move || ai::discover(&k)).await.map_err(|e| e.to_string())?;
+    let (found, ports, why) = tokio::task::spawn_blocking(move || ai::discover(&k)).await.map_err(|e| e.to_string())?;
     let o = c.book.options();
-    Ok(json!({ "on": o.ai, "url": o.ai_url, "model": o.ai_model, "key": c.secrets.get(ai::KEY).is_some(), "found": found }))
+    Ok(json!({ "on": o.ai, "url": o.ai_url, "model": o.ai_model, "api": o.ai_api, "ports": ports, "why": why, "key": c.secrets.get(ai::KEY).is_some(), "found": found }))
+}
+/// Prova un indirizzo prima di salvarlo. Senza una chiave nuova usa quella salvata, ma solo se l'indirizzo è lo stesso.
+#[tauri::command]
+async fn ai_check(c: C<'_>, url: String, key: Option<String>) -> Res<ai::Service> {
+    let same = ai::local(&url)? == ai::local(&c.book.options().ai_url).unwrap_or_default();
+    let key = key.map(|k| k.trim().to_string()).filter(|k| !k.is_empty()).or_else(|| if same { c.secrets.get(ai::KEY) } else { None });
+    tokio::task::spawn_blocking(move || ai::probe(&url, key.as_deref())).await.map_err(|e| e.to_string())?
 }
 #[tauri::command]
-fn ai_set(c: C, on: bool, url: String, model: String, key: Option<String>) -> Res<()> {
+async fn ai_lan() -> Vec<ai::Service> {
+    ai::lan(wol::mine()).await
+}
+#[tauri::command]
+fn ai_set(c: C, on: bool, url: String, model: String, api: String, key: Option<String>) -> Res<()> {
     if !url.trim().is_empty() {
         ai::local(&url)?;
+    } else if key.as_deref().is_some_and(|k| !k.trim().is_empty()) {
+        return Err("Per usare una chiave scegli anche l'indirizzo dell'IA: la chiave viene inviata solo lì.".into());
     }
+    *c.ai_last.lock().unwrap() = None;
     match key.as_deref().map(str::trim) {
         Some("") => c.secrets.delete(ai::KEY),
         Some(k) => c.secrets.set(ai::KEY, k)?,
@@ -315,6 +329,7 @@ fn ai_set(c: C, on: bool, url: String, model: String, key: Option<String>) -> Re
         o.ai = on;
         o.ai_url = url.trim().into();
         o.ai_model = model.trim().into();
+        o.ai_api = if matches!(api.as_str(), "openai" | "anthropic") { api } else { String::new() };
     })
 }
 #[tauri::command]
@@ -324,7 +339,7 @@ async fn ai_ask(c: C<'_>, id: u64, question: String, context: String, device: St
     }
     let k = c.inner().clone();
     tokio::task::spawn_blocking(move || {
-        let s = ai::discover(&k).into_iter().next().ok_or("Nessuna IA locale trovata. Avvia Strata, Basalt oppure Ollama, o scrivi il suo indirizzo in Opzioni.")?;
+        let s = ai::pick(&k)?;
         let o = k.book.options();
         let m = if o.ai_model.is_empty() || !(s.models.is_empty() || s.models.contains(&o.ai_model)) { s.models.first().cloned().unwrap_or_default() } else { o.ai_model };
         k.ui.emit("ai", json!({ "id": id, "from": format!("{}{}", s.name, if m.is_empty() { String::new() } else { format!(", {m}") }) }));
@@ -387,7 +402,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             init, book_put, book_delete, forget_secrets, host_key, forget_host_key, answer, term_open, term_write, term_resize, term_ack, term_close,
             serial_ports, fs_list, fs_mkdir, fs_rename, fs_delete, fs_chmod, fs_peek, fs_close, copy, job_cancel, scan_net, open_web, options, set_options, update_check, update_install,
-            edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, alive, wake, mac_find, mac_check, ai_find, ai_set, ai_ask, ai_stop
+            edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, alive, wake, mac_find, mac_check, ai_find, ai_check, ai_lan, ai_set, ai_ask, ai_stop
         ])
         .run(tauri::generate_context!());
     if let Err(e) = r {

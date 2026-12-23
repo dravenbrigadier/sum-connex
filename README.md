@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.6.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.6.0">
+  <img src="https://img.shields.io/badge/versione-0.7.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.7.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.6.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.7.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -163,7 +163,8 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Va attivato anche nelle impostazioni dell'apparecchio, che deve essere collegato con il cavo e nella stessa rete.
 
 ### Assistente
-- Usa un'IA che gira in casa: **Strata**, **Basalt**, **Ollama**, LM Studio o un altro servizio compatibile con le API di OpenAI. È spento finché non lo accendi da Opzioni.
+- Usa un'IA che gira in casa: **Strata**, **Basalt**, **Ollama**, LM Studio o un altro servizio compatibile con le API di **OpenAI** o di **Anthropic**. È spento finché non lo accendi da Opzioni.
+- Trova da solo l'IA su qualsiasi porta di questo computer e, se glielo chiedi, sugli altri computer di casa. Dice se manca la chiave o se il modello si sta ancora caricando.
 - Accetta solo indirizzi di questo computer o della rete privata.
 - Legge il testo selezionato, o le ultime righe del terminale, solo quando lo chiedi. Nasconde le password riconoscibili, ma non può riconoscerle tutte.
 - Il comando proposto si può scrivere nel terminale: **Invio lo premi tu**. Quelli rischiosi hanno un avviso.

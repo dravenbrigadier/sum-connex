@@ -298,3 +298,5 @@ dialog::backdrop{background:#0008}
 
 /* fosforo "Carta": nero su bianco, solo nel monitor compatto */
 body:not([data-case=compatto]) .phos [data-ph=carta]{display:none}
+
+.svcr{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #0003;padding:6px 0;overflow-wrap:anywhere}.svcr button{flex:none;padding:7px 12px!important}#i-lan{justify-self:start;padding:7px 12px}

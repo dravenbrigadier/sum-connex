@@ -531,7 +531,7 @@ fn assistente_locale() {
         let (url, log) = fake_ai(kind);
         c.book.set_options(|o| o.ai_url = url.clone()).unwrap();
         c.secrets.set(ai::KEY, "chiave1").unwrap();
-        let s = ai::discover(&c);
+        let s = ai::discover(&c).0;
         assert_eq!(s[0].name, name);
         ai::ask(&c, 7, &s[0], &s[0].models[0], "Che vuol dire?", "errore\npassword=abc123", "NAS").unwrap();
         let t: String = f.log.lock().unwrap().iter().filter(|e| e.0 == "ai").map(|e| e.1["delta"].as_str().unwrap().to_string()).collect();
@@ -560,4 +560,76 @@ async fn accensione_dalla_rete() {
     let d = |port| Device { proto: "ssh".into(), host: "127.0.0.1".into(), port, ..Default::default() };
     assert_eq!(monitor::alive(&d(2201)).await, Some(true));
     assert_eq!(monitor::alive(&d(1)).await, Some(false));
+}
+
+/// Un servizio finto che ricalca le risposte di Basalt: elenco, stato, chiave e i due formati.
+fn finta_ia(chiave: &'static str, solo_anthropic: bool, carica: bool) -> (u16, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let (port, log) = (l.local_addr().unwrap().port(), std::sync::Arc::new(std::sync::Mutex::new(vec![])));
+    let seen = log.clone();
+    std::thread::spawn(move || {
+        for s in l.incoming().flatten() {
+            let seen = seen.clone();
+            std::thread::spawn(move || {
+                let mut r = BufReader::new(s.try_clone().unwrap());
+                let (mut first, mut len, mut ok) = (String::new(), 0, chiave.is_empty());
+                r.read_line(&mut first).unwrap();
+                loop {
+                    let mut h = String::new();
+                    if r.read_line(&mut h).unwrap_or(0) < 3 { break }
+                    let low = h.to_lowercase();
+                    if let Some(v) = low.strip_prefix("content-length:") { len = v.trim().parse().unwrap() }
+                    ok |= !chiave.is_empty() && h.contains(chiave);
+                }
+                let mut b = vec![0; len];
+                r.read_exact(&mut b).unwrap();
+                let path = first.split(' ').take(2).collect::<Vec<_>>().join(" ");
+                seen.lock().unwrap().push(format!("{path} {}", String::from_utf8_lossy(&b)));
+                let sse = |v: &[&str]| v.iter().map(|x| format!("data: {x}\n\n")).collect::<String>();
+                let (code, kind, out) = match path.as_str() {
+                    "GET /health" => (200, "application/json", format!(r#"{{"status":"ok","service":"basalt","loaded":{},"loading":{carica}}}"#, !carica)),
+                    _ if !ok => (401, "application/json", r#"{"error":{"type":"authentication_error","message":"missing or wrong API key"}}"#.into()),
+                    "GET /v1/models" => (200, "application/json", r#"{"object":"list","data":[{"id":"altro","status":{"value":"unloaded"}},{"id":"qwen4","status":{"value":"loaded"}}]}"#.into()),
+                    "POST /v1/chat/completions" if !solo_anthropic => (200, "text/event-stream", sse(&[r#"{"choices":[{"delta":{"reasoning_content":"penso"}}]}"#, r#"{"choices":[{"delta":{"content":"Ciao "}}]}"#, r#"{"choices":[{"delta":{"content":"OpenAI"}}]}"#, "[DONE]"])),
+                    "POST /v1/messages" => (200, "text/event-stream", sse(&[r#"{"type":"message_start"}"#, r#"{"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"penso"}}"#, r#"{"type":"content_block_delta","delta":{"type":"text_delta","text":"Ciao Anthropic"}}"#, r#"{"type":"message_stop"}"#])),
+                    _ => (404, "application/json", r#"{"error":{"message":"not found"}}"#.into()),
+                };
+                let mut s = s;
+                let _ = write!(s, "HTTP/1.1 {code} X\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{out}", out.len());
+            });
+        }
+    });
+    (port, log)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn ia_su_qualsiasi_porta_e_formato() {
+    tokio::task::spawn_blocking(|| {
+        let (a, _) = finta_ia("", false, false);
+        let (b, log) = finta_ia("", true, false);
+        let (c, _) = finta_ia("segreta-9", false, false);
+        let (d, _) = finta_ia("", false, true);
+        let (core, ui, _dir) = setup(false, |_| None);
+        let url = |p: u16| format!("http://127.0.0.1:{p}");
+        // Porte mai viste prima: le trova dall'elenco di quelle aperte
+        let (v, _, why) = ai::discover(&core);
+        let find = |p| v.iter().find(|s| s.url == url(p)).unwrap_or_else(|| panic!("{p} non trovata: {v:?}"));
+        assert_eq!((find(a).name.as_str(), find(a).state.as_str(), why.as_str()), ("Basalt", "", ""));
+        assert_eq!(find(a).models, ["qwen4", "altro"], "il modello già caricato va per primo");
+        assert_eq!((find(c).state.as_str(), find(d).state.as_str()), ("chiave", "carica"));
+        // La chiave giusta apre, quella sbagliata no
+        assert_eq!(ai::probe(&url(c), Some("segreta-9")).unwrap().state, "");
+        assert_eq!(ai::probe(&url(c), Some("no")).unwrap().state, "chiave");
+        assert_eq!(ai::probe(&format!("localhost:{a}/v1/chat/completions"), None).unwrap().name, "Basalt");
+        let testo = || ui.log.lock().unwrap().iter().filter(|(e, _)| e == "ai").filter_map(|(_, e)| e["delta"].as_str().map(String::from)).collect::<String>();
+        ai::ask(&core, 1, find(a), "qwen4", "ciao", "", "prova").unwrap();
+        assert_eq!(testo(), "Ciao OpenAI");
+        ai::ask(&core, 2, find(b), "qwen4", "ciao", "", "prova").unwrap();
+        assert_eq!(testo(), "Ciao OpenAICiao Anthropic");
+        let l = log.lock().unwrap();
+        assert!(l.iter().any(|x| x.starts_with("POST /v1/messages") && x.contains("\"system\"") && !x.contains("\"role\":\"system\"")), "{l:?}");
+    })
+    .await
+    .unwrap();
 }

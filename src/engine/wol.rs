@@ -55,6 +55,11 @@ fn nets() -> Vec<(Ipv4Addr, Ipv4Addr, Ipv4Addr)> {
         .collect()
 }
 
+/// Gli indirizzi di questo computer nelle reti private.
+pub fn mine() -> Vec<Ipv4Addr> {
+    nets().into_iter().map(|n| n.0).filter(|a| a.is_private()).collect()
+}
+
 async fn resolve(host: &str) -> Option<Ipv4Addr> {
     let f = tokio::net::lookup_host((host.trim(), 9));
     tokio::time::timeout(Duration::from_secs(3), f).await.ok()?.ok()?.find_map(|a| match a.ip() {

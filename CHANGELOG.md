@@ -1,5 +1,16 @@
 # Novità
 
+## 0.7.0 (23 dicembre 2026)
+
+- **L'assistente trova l'IA su qualsiasi porta**: controlla tutte quelle aperte su questo computer, non più solo tre. Trova così anche il Basalt con interfaccia per Windows, che usa la 7232.
+- **Formato OpenAI o Anthropic**, scelto in automatico o a mano.
+- *Cerca nella rete di casa*, per un'IA che gira su un altro computer.
+- *Prova* controlla un indirizzo prima di salvarlo. Si può incollare anche intero, con `/v1/chat/completions` o `/v1/messages`.
+- Un'IA protetta da chiave, o che sta caricando il modello, non viene più ignorata: il programma lo dice.
+- Se il modello non è indicato usa quello già caricato, senza farne caricare un altro.
+- Corretto `localhost`, che su Windows poteva puntare all'indirizzo sbagliato.
+- Annullando una copia verso una condivisione Windows non resta più, in rari casi, un file provvisorio `.part`.
+
 ## 0.6.0 (23 dicembre 2026)
 
 - **Aspetto Mac anni 80**: solo bianco, nero e retini, barra dei menu, finestre con la barra a righe, icone a un bit. Si sceglie da Opzioni, accanto a Vetro e Classico.

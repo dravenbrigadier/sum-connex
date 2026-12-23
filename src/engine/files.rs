@@ -186,6 +186,11 @@ impl Writer {
             Writer::Smb(w) => w.write_chunk(d).await.map_err(smb::err),
         }
     }
+    pub async fn abandon(self) {
+        if let Writer::Smb(w) = self {
+            let _ = tokio::time::timeout(std::time::Duration::from_secs(10), w.abort()).await;
+        }
+    }
     pub async fn finish(self) -> Res<()> {
         match self {
             Writer::Io(mut w) => {
@@ -395,7 +400,16 @@ impl Fs {
         match self {
             Fs::Local => drop(tokio::fs::remove_file(p).await),
             Fs::Sftp(r) => drop(r.s.remove_file(p).await),
-            Fs::Smb(r) => drop(r.remove(p, 0).await),
+            Fs::Smb(r) => {
+                for n in 0..5u64 {
+                    if n > 0 {
+                        tokio::time::sleep(std::time::Duration::from_millis(100 * n)).await;
+                    }
+                    if r.remove(p, 0).await.is_ok() || matches!(r.stat(p).await, Ok(None)) {
+                        break;
+                    }
+                }
+            }
         }
     }
 
