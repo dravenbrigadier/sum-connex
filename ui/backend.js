@@ -1,7 +1,7 @@
 // Sceglie il motore: quello Rust nel programma, quello simulato nel browser.
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const EV=['out','session','ask','ask-end','banner','notice','job','found','scan','update','ai'];
+const EV=['out','session','ask','ask-end','banner','notice','job','found','scan','update','ai','sync'];
 const Api=window.__TAURI__?(T=>({demo:false,
  call:(c,a)=>T.core.invoke(c,a),
  listen:f=>Promise.all(EV.map(e=>T.event.listen(e,x=>f(e,x.payload)))),

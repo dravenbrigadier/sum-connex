@@ -47,6 +47,41 @@ pub struct Device {
     pub locked: bool,
     /// Cose che la visita segnala ma che l'utente vuole così
     pub wanted: Vec<Wanted>,
+    pub tunnels: Vec<Tunnel>,
+    /// È un server Proxmox: compare nella sezione delle macchine
+    pub pve: bool,
+}
+
+/// Porta di questo computer che arriva dentro l'apparecchio, passando da SSH.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Tunnel {
+    pub id: String,
+    pub name: String,
+    /// 0 = la sceglie il programma
+    pub local: u16,
+    pub host: String,
+    pub port: u16,
+    /// "", http oppure https
+    pub web: String,
+}
+
+/// Coppia di cartelle da tenere uguali.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Pair {
+    pub id: String,
+    pub name: String,
+    /// "" = questo computer, id dell'apparecchio, oppure "smb:id"
+    pub a: String,
+    pub a_dir: String,
+    pub b: String,
+    pub b_dir: String,
+    /// copia, specchio, due
+    pub mode: String,
+    pub exclude: String,
+    pub keep: bool,
+    pub last: u64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -105,10 +140,11 @@ pub struct Options {
     pub morning: bool,
     /// Giorno dell'ultimo riepilogo, "2026-12-23"
     pub morning_last: String,
+    pub pairs: Vec<Pair>,
 }
 impl Default for Options {
     fn default() -> Self {
-        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new(), ai_api: String::new(), morning: false, morning_last: String::new() }
+        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new(), ai_api: String::new(), morning: false, morning_last: String::new(), pairs: vec![] }
     }
 }
 

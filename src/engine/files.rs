@@ -302,6 +302,20 @@ impl Fs {
         }
     }
 
+    /// Toglie una cartella solo se è vuota.
+    pub async fn rmdir(&self, p: &str) -> Res<()> {
+        match self {
+            Fs::Local => tokio::fs::remove_dir(p).await.map_err(ioerr),
+            Fs::Sftp(r) => r.s.remove_dir(p).await.map_err(serr),
+            Fs::Smb(r) => r.remove(p, 1).await,
+        }
+    }
+
+    /// Nomi come su Windows: maiuscole uguali alle minuscole e alcuni caratteri vietati
+    pub fn windows(&self) -> bool {
+        matches!(self, Fs::Smb(_)) || (cfg!(windows) && matches!(self, Fs::Local))
+    }
+
     pub async fn rename(&self, a: &str, b: &str) -> Res<()> {
         if self.stat(b).await?.is_some() && a.to_lowercase() != b.to_lowercase() {
             return Err("Esiste già un elemento con questo nome.".into());

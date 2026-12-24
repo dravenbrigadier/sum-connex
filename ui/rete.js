@@ -4,7 +4,7 @@ const Rete=(()=>{
  const SVC={21:'FTP',22:'SSH',23:'Telnet',80:'HTTP',139:'NetBIOS',443:'HTTPS',445:'SMB',548:'AFP',554:'RTSP',631:'IPP',1883:'MQTT',3389:'RDP',5000:'HTTP',5001:'HTTPS',5900:'VNC',8006:'HTTPS',8080:'HTTP',8123:'HTTP',9100:'Stampa',32400:'Plex'};
  const WEB=[[8123,'http'],[5001,'https'],[8006,'https'],[443,'https'],[80,'http'],[8080,'http'],[5000,'http']];
  const guess=p=>p.includes(8123)?'home':p.includes(5001)||p.includes(548)?'nas':p.includes(9100)||p.includes(631)?'prt':p.includes(554)?'cam':p.includes(23)?'sw':p.includes(3389)||p.includes(445)?'pc':p.includes(22)?'pi':'net';
- const blank=()=>({id:crypto.randomUUID(),name:'',group:'Casa',icon:'pc',proto:'ssh',host:'',port:0,user:'',key_path:'',legacy:false,web:'',notes:'',smb:false,smb_user:'',via:'',commands:[],watch:false,backup:[],backup_days:0,wake:false,mac:'',locked:false,wanted:[],baud:115200,bits:8,parity:'none',stop:1,flow:'none',phosphor:''});
+ const blank=()=>({id:crypto.randomUUID(),name:'',group:'Casa',icon:'pc',proto:'ssh',host:'',port:0,user:'',key_path:'',legacy:false,web:'',notes:'',smb:false,smb_user:'',via:'',commands:[],watch:false,backup:[],backup_days:0,wake:false,mac:'',locked:false,wanted:[],tunnels:[],pve:false,baud:115200,bits:8,parity:'none',stop:1,flow:'none',phosphor:''});
  const ic=(id,i,n,b='')=>`<button data-d="${esc(id)}" aria-pressed="${id===pick}">${b}<i>${icon(IC[i]?i:'pc')}</i><span>${esc(n)}</span></button>`;
  function draw(){
   const G=[...new Set(devices.map(d=>d.group||'Casa'))],win=(t,h)=>`<div class="win group"><header class="title"><h2>${esc(t)}</h2></header>${h}</div>`;
@@ -16,7 +16,7 @@ const Rete=(()=>{
  const main=id=>{const d=dev(id);if(!d)return add(id);d.proto==='web'?web(d):d.proto==='smb'?Files.openDevice('smb:'+d.id):Term.open(d)};
  const web=d=>Api.demo?status('Nel programma si apre '+d.web):Api.call('open_web',{url:d.web}).catch(fail);
  function add(id){const f=found.find(f=>'found:'+f.host===id);if(!f)return;const w=WEB.find(([p])=>f.ports.includes(p)),d=blank();
-  Object.assign(d,{host:f.host,icon:guess(f.ports),proto:f.ports.includes(22)?'ssh':f.ports.includes(445)?'smb':f.ports.includes(23)?'telnet':'web',smb:f.ports.includes(22)&&f.ports.includes(445),web:w?`${w[1]}://${f.host}${[80,443].includes(w[0])?'':':'+w[0]}`:'',notes:'Porte trovate: '+f.ports.join(', ')});edit(d,true)}
+  Object.assign(d,{host:f.host,icon:guess(f.ports),proto:f.ports.includes(22)?'ssh':f.ports.includes(445)?'smb':f.ports.includes(23)?'telnet':'web',smb:f.ports.includes(22)&&f.ports.includes(445),web:w?`${w[1]}://${f.host}${[80,443].includes(w[0])?'':':'+w[0]}`:'',pve:f.ports.includes(22)&&f.ports.includes(8006),notes:'Porte trovate: '+f.ports.join(', ')});edit(d,true)}
  async function card(){const c=$('#card');c.hidden=!pick;if(!pick)return;
   if(pick.startsWith('found:')){const f=found.find(f=>'found:'+f.host===pick);if(!f){pick=null;return card()}
    c.innerHTML=`<header class="title"><h2>Trovato in rete</h2></header><div class="in"><div class="who"><i>${icon(guess(f.ports))}</i><div><strong>${esc(f.host)}</strong></div></div><div>Porte aperte</div><ul class="svc">${f.ports.map(p=>`<li><span>${SVC[p]||''}</span><span>${p}</span></li>`).join('')}</ul><div class="acts"><button data-a="add">Aggiungi allo schedario</button></div></div>`;
@@ -29,9 +29,9 @@ const Rete=(()=>{
    ${plain?'<p>Attenzione: questo collegamento non è cifrato. Chi controlla la rete può leggere anche la password.</p>':''}${d.legacy&&d.proto==='ssh'?'<p>Cifrature superate consentite, solo per questo apparecchio.</p>':''}
    <div class="acts">${d.wake?`<button data-a="wk" ${Wol.busy(d.id)?'disabled':''}>${Wol.busy(d.id)?'Accensione in corso...':'Accendi'}</button>`:''}${d.proto==='web'||d.proto==='smb'?'':'<button data-a="t">Apri terminale</button>'}${d.proto==='ssh'?'<button data-a="f">Apri file</button>':''}${d.smb||d.proto==='smb'?'<button data-a="s">Apri condivisioni</button>':''}${d.web?'<button data-a="w">Pannello web</button>':''}
    <div class="two">${d.proto==='web'||d.proto==='smb'?'':'<button data-a="c">Comandi</button>'}${d.proto==='ssh'||d.proto==='smb'?'<button data-a="b">Copie</button>':''}</div>
-   <div class="two"><button data-a="e">Modifica</button><button data-a="x">Elimina</button></div>${d.proto==='ssh'||d.proto==='smb'?`<button data-a="p">Dimentica password</button>`:''}${hk?'<button data-a="k">Dimentica chiave host</button>':''}</div></div>`;
+   ${d.proto==='ssh'&&Pve.is(d)?'<button data-a="v">Macchine Proxmox</button>':''}${Tun.html(d)}<div class="two"><button data-a="e">Modifica</button><button data-a="x">Elimina</button></div>${d.proto==='ssh'||d.proto==='smb'?`<button data-a="p">Dimentica password</button>`:''}${hk?'<button data-a="k">Dimentica chiave host</button>':''}</div></div>`;
   const on=(a,f)=>{const b=c.querySelector(`[data-a=${a}]`);if(b)b.onclick=f};
-  on('t',()=>Term.open(d));on('wk',()=>Wol.wake(d));on('f',()=>Files.openDevice(d.id));on('s',()=>Files.openDevice('smb:'+d.id));on('c',()=>Cmds.edit(d));on('b',()=>Copie.open(d));on('w',()=>web(d));on('e',()=>edit({...d}));
+  on('t',()=>Term.open(d));on('v',()=>Pve.open(d.id));Tun.bind(c,d);on('wk',()=>Wol.wake(d));on('f',()=>Files.openDevice(d.id));on('s',()=>Files.openDevice('smb:'+d.id));on('c',()=>Cmds.edit(d));on('b',()=>Copie.open(d));on('w',()=>web(d));on('e',()=>edit({...d}));
   on('x',async()=>{if(await sure('Elimina apparecchio',`Togliere ${d.name||d.host} dallo schedario? Verranno cancellate anche le password salvate.`,'Elimina')){try{devices=await Api.call('book_delete',{id:d.id});pick=null;draw();Files.devices();status((d.name||d.host)+' tolto dallo schedario')}catch(e){fail(e)}}});
   on('p',()=>Api.call('forget_secrets',{id:d.id}).then(()=>status('Password dimenticata per '+(d.name||d.host)),fail));
   on('k',async()=>{if(await sure('Dimentica chiave host',`Al prossimo collegamento a ${d.name||d.host} ti verrà chiesto di accettare la nuova chiave. Fallo solo se sai perché è cambiata.`,'Dimentica')){await Api.call('forget_host_key',{device:d}).catch(fail);card()}})}
@@ -49,6 +49,7 @@ const Rete=(()=>{
    <label class="chk" data-for="ssh"><input type="checkbox" name="legacy" ${d.legacy?'checked':''}>Compatibilità con apparecchi vecchi: accetta cifrature superate, solo per questo</label>
    <label class="chk" data-for="ssh"><input type="checkbox" name="smb" ${d.smb?'checked':''}>Ha anche condivisioni Windows (SMB), come un NAS</label>
    <div class="f" data-for="ssh" id="e-smb"><label for="e-su">Utente SMB</label><input id="e-su" name="smb_user" value="${esc(d.smb_user)}" placeholder="se diverso da quello sopra" spellcheck="false" autocomplete="off"></div>
+   <label class="chk" data-for="ssh"><input type="checkbox" name="pve" ${Pve.is(d)?'checked':''}>È un server Proxmox: mostra le sue macchine</label>
    <label class="chk" data-for="ssh telnet tcp web smb"><input type="checkbox" name="watch" ${d.watch?'checked':''}>Mostra nel quadro di controllo</label>
    <label class="chk" data-for="ssh telnet tcp web smb"><input type="checkbox" name="locked" ${d.locked||d.icon==='sw'?'checked':''}>Non toccare: nella sezione Salute guardalo solo da fuori, senza comandi (gli switch sempre)</label>
    <label class="chk" data-for="ssh telnet tcp web smb"><input type="checkbox" name="wake" ${d.wake?'checked':''}>Si può accendere dalla rete (Wake on LAN)</label>
@@ -70,9 +71,9 @@ const Rete=(()=>{
     if(!(+x.baud>0))return'La velocità non è valida.';
     if(x.wake||x.mac.trim())try{x.mac=await Api.call('mac_check',{macs:x.mac})}catch(e){return String(e)}
     if(x.wake&&!x.mac)return'Per accenderlo dalla rete serve l\'indirizzo MAC. Premi Rileva mentre è acceso.';
-    const n={...d,wake:x.wake,mac:x.mac,name:x.name.trim(),group:x.group.trim()||'Casa',icon:chosen,proto:x.proto,host:x.host,port,user:x.user.trim(),key_path:x.key_path.trim().replace(/^"|"$/g,''),legacy:x.legacy,smb:x.smb,smb_user:x.smb_user.trim(),watch:x.watch,web:x.web.trim(),notes:x.notes.trim(),baud:+x.baud,bits:+x.bits,parity:x.parity,stop:+x.stop,flow:x.flow};
+    const n={...d,wake:x.wake,mac:x.mac,name:x.name.trim(),group:x.group.trim()||'Casa',icon:chosen,proto:x.proto,host:x.host,port,user:x.user.trim(),key_path:x.key_path.trim().replace(/^"|"$/g,''),legacy:x.legacy,smb:x.smb,smb_user:x.smb_user.trim(),watch:x.watch,locked:x.locked,pve:x.pve,web:x.web.trim(),notes:x.notes.trim(),baud:+x.baud,bits:+x.bits,parity:x.parity,stop:+x.stop,flow:x.flow};
     try{devices=await Api.call('book_put',{device:n})}catch(e){return String(e)}}});
-  if(r){pick=d.id;draw();Files.devices();Quadro.refresh();status((r.name||r.host)+' salvato nello schedario')}}
+  if(r){pick=d.id;draw();Files.devices();Quadro.refresh();Pve.nav();status((r.name||r.host)+' salvato nello schedario')}}
  async function scan(){const net=await Dlg.open({title:'Cerca in rete',html:`<p>Sum Connex prova le porte più comuni su tutti gli indirizzi della rete. Usalo solo su una rete tua.</p><div class="f"><label for="nt">Rete</label><input id="nt" name="net" value="${esc(info.net||'192.168.1.0/24')}" spellcheck="false"></div>`,buttons:[['ok','Cerca'],['','Annulla']]});
   if(!net)return;found=[];draw();const b=$('#b-scan');b.disabled=true;status('Ricerca in corso...');
   try{const n=await Api.call('scan_net',{net:net.net});status(n+(n===1?' apparecchio risponde':' apparecchi rispondono')+' nella rete '+net.net)}catch(e){fail(e)}b.disabled=false}

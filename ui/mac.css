@@ -17,7 +17,7 @@
  ::-webkit-scrollbar-button:single-button:vertical:decrement{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3L3 8h3v5h4V8h3z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") center/14px #fff}
  ::-webkit-scrollbar-button:single-button:vertical:increment{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13l5-5h-3V3H6v5H3z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") center/14px #fff}
  ::-webkit-scrollbar-button:single-button:horizontal{display:none}
- #screens ::-webkit-scrollbar{display:none}
+ :is(#screens,.scr) ::-webkit-scrollbar{display:none}
 
  /* finestre: barra a righe, casella di chiusura, ombra netta */
  .win{border:1px solid #000;padding:0;background:#fff;box-shadow:2px 2px 0 #000}
@@ -101,7 +101,7 @@
  .well{padding:0;border:15px solid;border-color:#b5ad98 #cdc6b2 #ece7d9 #c5bda8;border-radius:20px;background:#0a0a08;box-shadow:0 0 0 1px #aaa28d}
  .tube{border-radius:16px;box-shadow:inset 0 0 20px #0008,0 0 0 5px #0a0a08}
  .glass{background:radial-gradient(ellipse at center,transparent 70%,#0004 100%),repeating-linear-gradient(transparent 0 calc(var(--pitch,4px)/2),rgba(0,0,0,var(--scan)) calc(var(--pitch,4px)/2) var(--pitch,4px)) 0 24px}
- #screens{inset:22px 28px}
+ :is(#screens,.scr){inset:22px 28px}
  .chin{color:#5a5340;padding:20px 2px 26px;gap:14px 20px;position:relative}
  .chin::after{content:"";flex:none;margin-left:auto;width:190px;height:9px;border-radius:2px;background:radial-gradient(ellipse 21px 15px at 50% 50%,#3a352a 98%,#0000),linear-gradient(#17140e,#3a352a);box-shadow:0 1px 0 #fff,inset 0 1px 2px #000;order:9}
  .badge{background:none;box-shadow:none;border:1px solid #aaa28d;border-radius:3px;color:#5a5340;padding:4px 9px 4px 5px;font-weight:700}
@@ -112,12 +112,12 @@
  #terminale .knob{width:76px}
  .docked & .badge span{display:none}
  #splash .sig{fill:#000;stroke:#000;filter:none}#splash .dot{fill:#000;filter:none}#splash text{fill:#000;filter:none}#splash .beam{background:none}#splash .tube{background:#fff}
- &[data-ph=carta] #terminale .tube{background:#fff}
- &[data-ph=carta] #screens .xterm-rows,&[data-ph=carta] #screens .xterm-bold{text-shadow:none}
- &[data-ph=carta] #screens .xterm-bold{-webkit-text-stroke:.6px}
- &[data-ph=carta] .glass::after{display:none}
+ #terminale .crt[data-fos=carta] .tube{background:#fff}
+ #terminale .crt[data-fos=carta] :is(#screens,.scr) .xterm-rows,#terminale .crt[data-fos=carta] :is(#screens,.scr) .xterm-bold{text-shadow:none}
+ #terminale .crt[data-fos=carta] :is(#screens,.scr) .xterm-bold{-webkit-text-stroke:.6px}
+ .crt[data-fos=carta] .glass::after{display:none}
 }
-@media(max-width:900px){[data-case=compatto]{.crt{padding:14px 12px 0}.chin::after{display:none}#screens{inset:14px 12px}}}
+@media(max-width:900px){[data-case=compatto]{.crt{padding:14px 12px 0}.chin::after{display:none}:is(#screens,.scr){inset:14px 12px}}}
 [data-skin=mac] #salute{
  --ln:#000;
  & button,& select{border:1px solid #000;border-radius:7px;background:#fff;box-shadow:none;color:#000;font-weight:400;padding:5px 13px}& select{border-radius:0;box-shadow:1px 1px 0 #000}
@@ -129,4 +129,11 @@
  & .lk{border:0;border-radius:0;padding:2px 0}& .lk:active{background:#000}& .snote{background:#fff;border-left:4px solid #000}& .sbar span,& .srep .from,& .tl :is(time,.k),& .ps .on{color:#000}
  & :is(.si,.tl li){border-color:#000;border-top-style:dotted}& pre{background:#fff!important;color:#000!important;border-color:#000}& .ps li{border-color:#000;background:#fff}& .ps li.cur{border-width:3px}& .srep .dub{background:#fff;border:1px dashed #000}
  & .gr0{stroke:#000;stroke-dasharray:1 4}& .ch text{fill:#000;font-family:"Sum Bit"}& .hv path{stroke:#000}& .tb :is(td,th){border-color:#000}
+}
+[data-skin=mac]{
+ & :is(#sync,#pve,.tun) button,& #sync select,& #lay button{border:1px solid #000;border-radius:7px;background:#fff;box-shadow:none;color:#000;font-weight:400}& #sync select{border-radius:0}& #lay button{border-radius:0}& #lay i{background:#000}& #lay button[aria-pressed=true]{background:#000}& #lay button[aria-pressed=true] i{background:#fff}
+ & :is(#sync,#pve,.tun) button:active,& :is(#sync,#pve) button[aria-pressed=true]{background:#000;color:#fff}& :is(#sync,#pve,.tun) button:disabled{color:#000;border-style:dotted}
+ & .symo label,& .sy2 fieldset{border-color:#000}& .symo label:has(:checked){box-shadow:inset 0 0 0 1px #000}& .syb pre{background:#fff;border-color:#000}& :is(.sr0,.sg.del summary,.sr0 em,.pg header span,.sr0 span){color:#000!important}& .sg{border-top:1px dotted #000}
+ & .pg{border-color:#000}& .pg.off{background:#fff;border-style:dashed}& :is(.pg,.tn) .sd{border-radius:0;transform:none;background:#fff}& :is(.pg,.tn) .sd.ok{background:#000}& :is(.pg,.tn) .sd.warn{background:var(--r50)}
+ & .split .mini{color:#5a5340}& #terminale .split .mons .crt{padding:14px 16px 0}& .split .crt.foc::before{box-shadow:inset 0 0 0 3px #000}& #terminale .strip{margin:12px 0 0}
 }

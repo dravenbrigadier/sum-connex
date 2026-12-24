@@ -49,4 +49,20 @@ read only = yes
 F
 printf 'segreta1\nsegreta1\n' | smbpasswd -c $T/smb.conf -s -a prova >/dev/null
 setsid smbd -s $T/smb.conf -D </dev/null &>$T/smbd.out
-sleep 1; echo pronto
+sleep 1
+# Proxmox finto, solo dove non c'è quello vero
+if [ ! -e /usr/sbin/pct ] && [ ! -e /usr/bin/pvesh ]; then
+cat > /usr/local/bin/pvesh <<'F'
+#!/bin/sh
+s=$(cat /tmp/finto-pve 2>/dev/null || echo running); n=$(hostname -s)
+echo "[{\"type\":\"node\",\"node\":\"$n\",\"status\":\"online\",\"cpu\":0.1,\"mem\":8000000000,\"maxmem\":32000000000},{\"type\":\"lxc\",\"vmid\":143,\"name\":\"cockpit\",\"node\":\"$n\",\"status\":\"$s\",\"cpu\":0.02,\"maxcpu\":2,\"mem\":300000000,\"maxmem\":2000000000,\"disk\":3000000000,\"maxdisk\":8000000000,\"uptime\":90000},{\"type\":\"qemu\",\"vmid\":100,\"name\":\"altrove\",\"node\":\"altro\",\"status\":\"running\"}]"
+F
+cat > /usr/local/bin/pct <<'F'
+#!/bin/sh
+case "$1 $2" in "start 143") echo running >/tmp/finto-pve;; "shutdown 143") echo stopped >/tmp/finto-pve;; "enter 143") exec env PS1='root@cockpit:~# ' sh;; *) echo "CT $2 non esiste" >&2; exit 2;; esac
+F
+printf '#!/bin/sh\necho "pve-manager/9.1.4/abc (running kernel: 6.17)"\n' > /usr/local/bin/pveversion
+chmod 755 /usr/local/bin/{pvesh,pct,pveversion}; rm -f /tmp/finto-pve
+[ -d /etc/sudoers.d ] && echo 'prova ALL=(root) NOPASSWD: /usr/local/bin/pvesh, /usr/local/bin/pct' > /etc/sudoers.d/sum-prova && chmod 440 /etc/sudoers.d/sum-prova
+fi
+echo pronto

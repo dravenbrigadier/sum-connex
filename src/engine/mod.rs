@@ -8,14 +8,17 @@ pub mod files;
 pub mod medico;
 pub mod monitor;
 pub mod procedura;
+pub mod proxmox;
 pub mod salute;
 pub mod scan;
 pub mod secrets;
 pub mod serial;
 pub mod session;
+pub mod sincro;
 pub mod smb;
 pub mod ssh;
 pub mod telnet;
+pub mod tunnel;
 pub mod transfer;
 pub mod update;
 pub mod wol;
@@ -54,6 +57,10 @@ pub struct Core {
     pub ai_last: std::sync::Mutex<Option<String>>,
     pub diary: Mutex<HashMap<String, diario::Live>>,
     pub plans: Mutex<HashMap<u64, procedura::Plan>>,
+    pub syncs: Mutex<HashMap<u64, sincro::Ready>>,
+    pub sync_stop: AtomicU64,
+    pub tunnels: Mutex<HashMap<String, tunnel::Open>>,
+    pub pve: Mutex<HashMap<String, Arc<ssh::Conn>>>,
 }
 
 impl Core {
@@ -75,6 +82,10 @@ impl Core {
             ai_stop: Default::default(), ai_last: Default::default(),
             diary: Default::default(),
             plans: Default::default(),
+            syncs: Default::default(),
+            sync_stop: Default::default(),
+            tunnels: Default::default(),
+            pve: Default::default(),
         }))
     }
 

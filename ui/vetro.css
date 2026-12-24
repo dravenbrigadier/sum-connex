@@ -107,4 +107,13 @@
  & :is(.si,.tl li){border-color:#d3dde7}& :is(pre):not(.ot){background:#f4f8fc;border-color:#c3d0dd;border-radius:2px}& .ps li{border-color:#b5c3d1;border-radius:3px}& .ps li.cur{border-color:#3c7fb1}& .sq textarea{border-color:#8fa3b8;border-radius:2px}
  & .srep .in{background:linear-gradient(#fff,#f3f8fd)}& .ch output{border-color:#707f90;border-radius:3px;box-shadow:0 2px 5px #0003}
 }
+[data-skin=vetro]{
+ & :is(#sync,#pve,.tun) button,& #sync select,& #lay button{border:1px solid #707f90;border-radius:3px;background:var(--btn);box-shadow:inset 0 0 0 1px #ffffffd9;color:#101820;font-weight:400}& #sync .sy2 select{background:#fff}
+ & :is(#sync,#pve,.tun) button:not(:disabled):hover,& #lay button:hover{background:var(--btnh);border-color:#3c7fb1}
+ & :is(#sync,#pve,.tun) button:not(:disabled):active,& :is(#sync,#pve) button[aria-pressed=true],& #lay button[aria-pressed=true]{background:var(--btnp);border-color:#2c628b;box-shadow:inset 0 1px 3px #0f3f6680}& :is(#sync,#pve,.tun) button:disabled{color:#6b7580}
+ & #lay i{background:#4a5a6a;border-radius:1px}& #lay button[aria-pressed=true] i{background:#123f7f}
+ & .sy2 fieldset,& .symo label{border-color:#b5c3d1;border-radius:4px}& .sy2 input,& .syb textarea{border-color:#8fa3b8;border-radius:2px}& .symo label:has(:checked){border-color:#3c7fb1;box-shadow:inset 0 0 0 1px #3c7fb1;background:#eef6fd}& .syb pre{background:#f4f8fc;border-color:#c3d0dd}& .spv{border-top:1px solid #8fa3b8}& :is(.sg,.spv>.sbar){border-color:#d3dde7}
+ & .pg{border-color:#b5c3d1;border-radius:5px;background:linear-gradient(#fff,#f3f8fd);box-shadow:0 1px 3px #0b2f5a26}& .pg.off{background:#f3f5f7}& .pns .in{background:linear-gradient(#fff,#eef4fb)}
+ & :is(.pg,.tn) .sd{border-color:#3a4a5a;border-radius:50%;transform:none}& :is(.pg,.tn) .sd.ok{background:radial-gradient(circle at 35% 30%,#d5fbb0,#3fae1f 60%)}& :is(.pg,.tn) .sd.unk{background:linear-gradient(#cfd6dd,#98a3ae)}
+}
 @media(prefers-reduced-transparency:reduce){[data-skin=vetro] :is(.win,.app>.title,.app>.launch){backdrop-filter:none;background:#c4dcf3}}

@@ -5,7 +5,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::Value;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
-use sumconnex::engine::{ai, book::{Device, Wanted}, copies, diario, medico, procedura, salute, files, monitor, scan, secrets::Secrets, session, ssh, transfer, wol, Core, Ui};
+use sumconnex::engine::{ai, book::{Device, Tunnel, Wanted}, copies, diario, medico, procedura, salute, files, monitor, proxmox, scan, sincro, tunnel, secrets::Secrets, session, ssh, transfer, wol, Core, Ui};
 
 type Reply = Box<dyn Fn(&Value) -> Option<Vec<String>> + Send + Sync>;
 #[derive(Clone)]
@@ -737,4 +737,185 @@ async fn procedura_un_passo_alla_volta() {
     procedura::skip(&c, p.id, 2).unwrap();
     assert!(procedura::run(&c, p.id, 3, "rm -rf /").await.unwrap_err().contains("non si esegue"));
     assert!(diario::changes(&c, &c.book.devices()[0], 7, 0).iter().any(|x| x.kind == "procedura"));
+}
+
+fn put(p: &std::path::Path, t: &str, age: u64) {
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(p, t).unwrap();
+    std::fs::File::options().write(true).open(p).unwrap().set_modified(std::time::SystemTime::now() - Duration::from_secs(age)).unwrap();
+}
+fn open_all(p: &std::path::Path) {
+    assert!(std::process::Command::new("chmod").args(["-R", "a+rwX"]).arg(p).status().unwrap().success());
+}
+fn acts(p: &sincro::Preview) -> Vec<String> {
+    p.actions.iter().map(|a| format!("{}{} {} {}", if a.on { "" } else { "?" }, a.op, a.side, a.rel)).collect()
+}
+async fn vai(c: &Arc<Core>, f: &Fake, p: &sincro::Preview) -> (String, Vec<Value>) {
+    let on = p.actions.iter().enumerate().filter(|a| a.1.on).map(|a| a.0).collect();
+    let id = sincro::run(c, p.id, on, "2026-12-24 14.30.00", "prova".into(), "là".into()).unwrap();
+    let r = f.job(id).await;
+    let l = f.log.lock().unwrap();
+    let rep = l.iter().rev().find(|(e, v)| e == "job" && v["id"] == id && v["report"].is_array()).map(|x| x.1["report"].as_array().unwrap().clone()).unwrap_or_default();
+    (format!("{} {}", r.0, r.1), rep)
+}
+
+/// Stesse prove verso SFTP e verso una condivisione Windows.
+async fn specchio(d: Device, base: std::path::PathBuf, remote: &str) {
+    let (c, f, dir) = setup(true, std_reply);
+    let (a, b) = (dir.path().join("a"), base);
+    let _ = std::fs::remove_dir_all(&b);
+    put(&a.join("uguale.txt"), "x", 5000);
+    put(&b.join("uguale.txt"), "x", 5000);
+    put(&a.join("nuovo/dentro/file è.txt"), "nuovo", 4000);
+    std::fs::create_dir_all(a.join("vuota")).unwrap();
+    put(&a.join("cambiato.txt"), "versione due", 100);
+    put(&b.join("cambiato.txt"), "versione uno, più lunga", 9000);
+    put(&a.join("indietro.txt"), "vecchio", 9000);
+    put(&b.join("indietro.txt"), "più recente", 100);
+    put(&b.join("solo-b.txt"), "da togliere", 100);
+    put(&b.join("vecchia/x/y.txt"), "da togliere", 100);
+    put(&b.join("mista/via.txt"), "via", 100);
+    put(&b.join("mista/@eaDir/indice"), "escluso", 100);
+    put(&a.join("illeggibile/f.txt"), "1", 100);
+    put(&b.join("illeggibile/f.txt"), "2 non toccare", 100);
+    std::os::unix::fs::symlink("/etc", a.join("illeggibile2")).unwrap();
+    put(&b.join("illeggibile2/dentro.txt"), "non toccare", 100);
+    open_all(&b);
+    let (l, r) = (files::Fs::Local, files::get(&c, Some(&d)).await.unwrap());
+    let (ad, x) = (a.to_string_lossy().into_owned(), sincro::EXCLUDE);
+    // Copia semplice: non toglie niente
+    let p = sincro::compare(&c, 1, l.clone(), &ad, r.clone(), remote, "copia", x, true).await.unwrap();
+    assert!(acts(&p).iter().all(|a| !a.contains("delete")) && p.extra == 3, "{:?} {}", acts(&p), p.extra);
+    let p = sincro::compare(&c, 1, l.clone(), &ad, r.clone(), remote, "specchio", x, true).await.unwrap();
+    let got = acts(&p);
+    for w in ["new b nuovo", "new b nuovo/dentro/file è.txt", "new b vuota", "update b cambiato.txt", "?update b indietro.txt", "delete b solo-b.txt", "delete b vecchia/x/y.txt", "delete b vecchia", "delete b mista/via.txt", "delete b mista"] {
+        assert!(got.iter().any(|g| g == w), "manca {w}: {got:?}");
+    }
+    assert!(!got.iter().any(|g| g.contains("eaDir") || g.contains("illeggibile2") || g.contains("uguale")), "{got:?}");
+    assert!(p.skipped.iter().any(|s| s.0 == "illeggibile2"));
+    // Un file cambia dopo l'anteprima, e uno ricompare nell'origine: nessuno dei due si tocca
+    put(&b.join("solo-b.txt"), "riscritto adesso, più lungo", 1);
+    put(&a.join("vecchia/x/y.txt"), "è tornato", 1);
+    let (st, rep) = vai(&c, &f, &p).await;
+    println!("{st} {rep:?}");
+    assert!(st.starts_with("done"), "{st}");
+    assert_eq!(rep.len(), 2, "{rep:?}");
+    let rd = |p: &str| std::fs::read_to_string(b.join(p)).unwrap_or_else(|_| "assente".into());
+    assert_eq!((rd("nuovo/dentro/file è.txt").as_str(), rd("cambiato.txt").as_str(), rd("indietro.txt").as_str()), ("nuovo", "versione due", "più recente"));
+    assert_eq!((rd("solo-b.txt").as_str(), rd("vecchia/x/y.txt").as_str()), ("riscritto adesso, più lungo", "da togliere"));
+    assert_eq!((rd("mista/@eaDir/indice").as_str(), rd("mista/via.txt").as_str(), rd("illeggibile2/dentro.txt").as_str()), ("escluso", "assente", "non toccare"));
+    assert!(b.join("vuota").is_dir());
+    // Niente è perso: il tolto e il sostituito sono tra i conservati
+    let k = format!("{}/2026-12-24 14.30.00", sincro::KEPT);
+    assert_eq!((rd(&format!("{k}/cambiato.txt")).as_str(), rd(&format!("{k}/mista/via.txt")).as_str()), ("versione uno, più lunga", "via"));
+    // Un'anteprima vale una volta sola
+    assert!(sincro::run(&c, p.id, vec![0], "x", "".into(), "".into()).is_err());
+    // Ripetendo restano solo i casi lasciati in sospeso
+    let p = sincro::compare(&c, 1, l.clone(), &ad, r.clone(), remote, "copia", x, true).await.unwrap();
+    assert_eq!(acts(&p), ["?update b indietro.txt", "update b vecchia/x/y.txt"]);
+    // Origine vuota: lo specchio si rifiuta
+    let e = dir.path().join("vuotissima");
+    std::fs::create_dir(&e).unwrap();
+    assert!(sincro::compare(&c, 1, l.clone(), &e.to_string_lossy(), r.clone(), remote, "specchio", x, true).await.unwrap_err().contains("vuota"));
+    assert!(sincro::compare(&c, 1, l, "/non/esiste", r, remote, "specchio", x, true).await.is_err());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sincronizza_sftp() {
+    specchio(dev("a", "ssh", 2201), "/tmp/sincro-sftp".into(), "/tmp/sincro-sftp").await;
+}
+#[tokio::test(flavor = "multi_thread")]
+async fn sincronizza_smb() {
+    specchio(smb(), format!("{}/smb/Film/sincro", t()).into(), "/Film/sincro").await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sincronizza_nei_due_versi() {
+    let (c, f, dir) = setup(true, std_reply);
+    let (a, b) = (dir.path().join("a"), dir.path().join("b"));
+    put(&a.join("nuovo-a"), "a", 50);
+    put(&b.join("cart/nuovo-b"), "b", 50);
+    put(&a.join("x"), "recente", 10);
+    put(&b.join("x"), "vecchio", 900);
+    put(&a.join("y"), "vecchio", 900);
+    put(&b.join("y"), "recentissimo", 10);
+    let (sa, sb) = (a.to_string_lossy().into_owned(), b.to_string_lossy().into_owned());
+    let l = files::Fs::Local;
+    let p = sincro::compare(&c, 1, l.clone(), &sa, l.clone(), &sb, "due", "", false).await.unwrap();
+    assert_eq!(acts(&p), ["new a cart", "new a cart/nuovo-b", "new b nuovo-a", "update b x", "update a y"]);
+    assert!(vai(&c, &f, &p).await.0.starts_with("done"));
+    let p = sincro::compare(&c, 1, l.clone(), &sa, l.clone(), &sb, "due", "", false).await.unwrap();
+    assert!(p.actions.is_empty() && p.same == 4, "{:?}", acts(&p));
+    assert_eq!(std::fs::read_to_string(a.join("y")).unwrap(), "recentissimo");
+    // La stessa cartella, o una dentro l'altra
+    assert!(sincro::compare(&c, 1, l.clone(), &sa, l.clone(), &format!("{sa}/"), "due", "", false).await.is_err());
+    assert!(sincro::compare(&c, 1, l.clone(), &sa, l, &format!("{sa}/cart"), "due", "", false).await.is_err());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sincronizza_cartella_non_leggibile() {
+    // L'apparecchio nasconde una cartella: dall'altra parte non si toglie niente
+    let (c, _f, dir) = setup(true, std_reply);
+    let (a, b) = (std::path::PathBuf::from("/tmp/sincro-chiusa"), dir.path().join("b"));
+    let _ = std::fs::remove_dir_all(&a);
+    put(&a.join("chiusa/f"), "x", 10);
+    put(&a.join("g"), "x", 10);
+    put(&b.join("chiusa/f"), "copia preziosa", 10);
+    std::process::Command::new("chmod").arg("700").arg(a.join("chiusa")).status().unwrap();
+    let r = files::get(&c, Some(&dev("a", "ssh", 2201))).await.unwrap();
+    let p = sincro::compare(&c, 1, r, "/tmp/sincro-chiusa", files::Fs::Local, &b.to_string_lossy(), "specchio", "", true).await.unwrap();
+    assert_eq!(acts(&p), ["new b g"]);
+    assert_eq!(p.skipped[0].0, "chiusa");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn tunnel_e_servizi_nascosti() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let (c, f, _d) = setup(true, std_reply);
+    let d = dev("a", "ssh", 2201);
+    let srv = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = srv.local_addr().unwrap().port();
+    tokio::spawn(async move { loop { let (mut s, _) = srv.accept().await.unwrap(); tokio::spawn(async move { let (mut r, mut w) = s.split(); let _ = tokio::io::copy(&mut r, &mut w).await; }); } });
+    assert!(tunnel::find(&c, &d).await.unwrap().iter().any(|x| x.0 == port));
+    let t = Tunnel { id: "t".into(), name: "eco".into(), host: "127.0.0.1".into(), port, ..Default::default() };
+    let lp = tunnel::open(&c, &d, &t).await.unwrap();
+    assert_eq!(tunnel::open(&c, &d, &t).await.unwrap(), lp);
+    let big = vec![7u8; 3 << 20];
+    let mut s = tokio::net::TcpStream::connect(("127.0.0.1", lp)).await.unwrap();
+    let (mut r, mut w) = s.split();
+    let (b2, mut got) = (big.clone(), vec![0; big.len()]);
+    let (x, y) = tokio::join!(async { w.write_all(&b2).await }, async { r.read_exact(&mut got).await });
+    x.unwrap();
+    y.unwrap();
+    assert!(got == big);
+    assert_eq!(tunnel::list(&c)[0]["uses"], 1);
+    // Porta già presa
+    let e = tunnel::open(&c, &d, &Tunnel { id: "z".into(), local: lp, ..t.clone() }).await.unwrap_err();
+    assert!(e.contains("occupata"), "{e}");
+    // Chiuso il tunnel cade anche ciò che ci passava dentro
+    tunnel::close(&c, "t");
+    let mut b = [0; 8];
+    assert!(matches!(tokio::time::timeout(Duration::from_secs(3), s.read(&mut b)).await, Ok(Ok(0) | Err(_))));
+    assert!(tokio::net::TcpStream::connect(("127.0.0.1", lp)).await.is_err());
+    // Servizio inesistente: un avviso chiaro, non un blocco
+    let lp = tunnel::open(&c, &d, &Tunnel { id: "n".into(), port: 1, ..t.clone() }).await.unwrap();
+    let _s = tokio::net::TcpStream::connect(("127.0.0.1", lp)).await.unwrap();
+    f.until("avviso", |f| f.log.lock().unwrap().iter().any(|(e, v)| e == "notice" && v["text"].as_str().unwrap().contains("non raggiunge"))).await;
+    assert!(tunnel::open(&c, &Device { icon: "sw".into(), ..d }, &Tunnel { id: "s".into(), ..t }).await.is_err());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn proxmox_elenco_e_comandi() {
+    let (c, _f, _d) = setup(true, std_reply);
+    let d = dev("a", "ssh", 2201);
+    c.book.put(d.clone()).unwrap();
+    let v = proxmox::view(&c, &d).await.unwrap();
+    assert_eq!((v.guests[0].name.as_str(), v.guests[0].here, v.guests[1].here, v.version.as_str()), ("cockpit", true, false, "Proxmox VE 9.1.4"));
+    proxmox::act(&c, &d, 143, "cockpit", "shutdown").await.unwrap();
+    assert_eq!(proxmox::view(&c, &d).await.unwrap().guests[0].status, "stopped");
+    proxmox::act(&c, &d, 143, "cockpit", "start").await.unwrap();
+    assert!(proxmox::act(&c, &d, 143, "altro nome", "stop").await.unwrap_err().contains("si chiama"));
+    assert!(proxmox::act(&c, &d, 100, "altrove", "stop").await.unwrap_err().contains("nodo"));
+    assert!(proxmox::act(&c, &d, 143, "cockpit", "destroy").await.is_err());
+    assert!(proxmox::view(&c, &Device { locked: true, ..d }).await.is_err());
 }

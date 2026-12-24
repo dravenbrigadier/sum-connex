@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versione-0.8.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.8.0">
+  <img src="https://img.shields.io/badge/versione-0.9.0-c08000?style=for-the-badge&labelColor=00007b" alt="Versione 0.9.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b7a78?style=for-the-badge&labelColor=00007b" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Rust-Tauri%202-0b7a78?style=for-the-badge&labelColor=00007b&logo=rust&logoColor=white" alt="Rust + Tauri 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-0b7a78?style=for-the-badge&labelColor=00007b" alt="Licenza MIT"></a>
@@ -27,7 +27,7 @@
 ---
 
 > [!NOTE]
-> **Versione 0.8.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, la visita medica degli apparecchi, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
+> **Versione 0.9.0.** Oltre al terminale e ai file con SFTP ci sono le condivisioni Windows, la modifica diretta dei file, il quadro di controllo, la visita medica degli apparecchi, le copie delle configurazioni e un assistente con IA locale. Il resto arriva con le prossime [tappe](#tappe).
 
 ## In breve
 
@@ -88,6 +88,20 @@ Dici che cosa vuoi fare, l'IA prepara i passi, il programma li controlla e tu li
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🔁 Cartelle sincronizzate
+Prima vedi che cosa verrebbe copiato, sostituito o tolto; parte solo dopo il tuo sì. Niente viene cancellato per sempre.
+
+</td>
+<td valign="top">
+
+### 🖥️ Monitor affiancati, tunnel e Proxmox
+Fino a quattro terminali vicini, servizi nascosti a un clic, macchine e container con console e avvio.
+
+</td>
+</tr>
 </table>
 
 ## Schermate
@@ -114,6 +128,14 @@ Immagini della dimostrazione: apparecchi, indirizzi e file sono inventati.
 <tr>
 <td><a href="docs/screenshots/12-salute.jpg"><img src="docs/screenshots/12-salute.jpg" alt="Referto di un NAS"></a><p align="center"><sub><b>Salute</b> · ogni frase dell'IA porta al suo dato</sub></p></td>
 <td><a href="docs/screenshots/13-procedura.jpg"><img src="docs/screenshots/13-procedura.jpg" alt="Procedura guidata"></a><p align="center"><sub><b>Procedure</b> · un passo alla volta, con il tuo consenso</sub></p></td>
+</tr>
+<tr>
+<td><a href="docs/screenshots/14-monitor.jpg"><img src="docs/screenshots/14-monitor.jpg" alt="Quattro monitor affiancati"></a><p align="center"><sub><b>Monitor affiancati</b> · ognuno con i suoi fosfori</sub></p></td>
+<td><a href="docs/screenshots/15-sincronizza.jpg"><img src="docs/screenshots/15-sincronizza.jpg" alt="Anteprima di una sincronizzazione"></a><p align="center"><sub><b>Sincronizzazione</b> · l'anteprima si approva riga per riga</sub></p></td>
+</tr>
+<tr>
+<td><a href="docs/screenshots/16-proxmox.jpg"><img src="docs/screenshots/16-proxmox.jpg" alt="Macchine e container di Proxmox"></a><p align="center"><sub><b>Proxmox</b> · macchine e container di casa</sub></p></td>
+<td></td>
 </tr>
 <tr>
 <td><a href="docs/screenshots/08-classico.jpg"><img src="docs/screenshots/08-classico.jpg" alt="Aspetto Classico"></a><p align="center"><sub><b>Classico</b> · l'altro aspetto, da primi Windows</sub></p></td>
@@ -187,6 +209,20 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Legge il testo selezionato, o le ultime righe del terminale, solo quando lo chiedi. Nasconde le password riconoscibili, ma non può riconoscerle tutte.
 - Il comando proposto si può scrivere nel terminale: **Invio lo premi tu**. Quelli rischiosi hanno un avviso.
 
+### Cartelle sincronizzate
+- *File*, poi **F11**. Tre modi: *Copia ciò che è nuovo*, *Specchio* e *Nei due versi*. Le coppie si possono salvare, ma non partono mai da sole.
+- Il confronto legge soltanto. Un file è uguale se coincidono dimensione e data (con 2 secondi di tolleranza): il contenuto non viene letto.
+- Ciò che viene tolto o sostituito va nel Cestino, su questo computer, o in `_Sum Connex conservati`, sugli apparecchi. Quella cartella occupa spazio e la svuoti tu.
+- Ogni file si ricontrolla un attimo prima di toccarlo: se è cambiato dopo l'anteprima, resta com'è. Se una copia non riesce, non si toglie niente.
+- Ciò che non si riesce a leggere, i collegamenti e i nomi che Windows non accetta non vengono toccati da nessuna delle due parti. Con la cartella di partenza vuota lo specchio si rifiuta.
+- *Nei due versi* non ha memoria delle volte precedenti: un file eliminato da una parte sola torna indietro.
+
+### Tunnel
+Nella scheda di un apparecchio SSH. Portano su `127.0.0.1` di questo PC un servizio che l'apparecchio vede: gli altri computer della rete non possono usarli. Si chiudono con il programma.
+
+### Proxmox
+Spunta *È un server Proxmox* nella scheda. Passa da SSH con `pvesh`, `pct` e `qm`: serve root, oppure `sudo` senza password. La console dei container si apre nel terminale, quella delle macchine virtuali nel pannello web. Avvio e arresto chiedono sempre conferma, e solo sul nodo a cui sei collegato.
+
 ### Salute
 - **Visita**: comandi fissi che **leggono soltanto**, uguali per tutti e visibili in [`salute.rs`](src/engine/salute.rs). Se l'utente può usare `sudo` senza password, o è root, legge anche SMART e registri; altrimenti scrive *non verificato*, senza supporre che vada bene. I dischi a riposo non vengono svegliati.
 - I giudizi li danno **regole del programma**, non l'IA, quindi la visita funziona anche senza. I consigli mostrano comando, rischio e come tornare indietro.
@@ -207,8 +243,8 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - Nessuna telemetria e nessun account.
 
 ### In arrivo
-- Altri protocolli per i file, ripresa dei trasferimenti, sincronizzazione delle cartelle.
-- Inoltro di porte, host intermedi, agente delle chiavi, registrazione su file.
+- Altri protocolli per i file, ripresa dei trasferimenti.
+- Tunnel dall'apparecchio verso il PC, host intermedi, agente delle chiavi, registrazione su file.
 - Importazione delle sessioni di PuTTY e WinSCP.
 - Riconoscimento degli apparecchi.
 
@@ -232,7 +268,7 @@ Sum Connex si collega agli apparecchi che offrono almeno un servizio di rete o u
 
 - [x] **0. Progetto**: studio di PuTTY e WinSCP, scelte tecniche, prototipo dell'interfaccia
 - [x] **1. Base**: terminale SSH, Telnet, seriale e TCP; file con SFTP; schedario e credenziali
-- [ ] **2. File**: condivisioni Windows, coda e modifica remota sono pronte; mancano altri protocolli e sincronizzazione
+- [ ] **2. File**: condivisioni Windows, coda e modifica remota sono pronte; mancano altri protocolli
 - [ ] **3. Rete**: il Wake on LAN è pronto; mancano scoperta degli apparecchi e riconoscimento dei servizi
 - [ ] **4. D'epoca**: protocolli storici e trasferimenti su seriale
 - [ ] **5. Schermo remoto e accesso da fuori**: VNC, RDP, host intermedi, VPN già presenti sul PC
@@ -296,13 +332,16 @@ src/engine/
   diario.rs           misure nel tempo, previsioni e cambiamenti
   medico.rs           referto dell'IA e controllo delle sue frasi, riepilogo del mattino
   procedura.rs        procedure guidate: controllo dei comandi, un passo alla volta
+  sincro.rs           cartelle sincronizzate: confronto, anteprima, esecuzione
+  tunnel.rs           porte di questo PC che arrivano a un servizio dentro SSH
+  proxmox.rs          elenco, avvio e arresto di macchine e container
   transfer.rs         coda dei trasferimenti
   book.rs, secrets.rs schedario e credenziali
   scan.rs             ricerca in rete
   wol.rs              accensione dalla rete
   update.rs           aggiornamento dalle Release di GitHub
 ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
-  demo.js, demo-salute.js  motore simulato per la dimostrazione nel browser
+  demo.js, demo-salute.js, demo-lab.js  motore simulato per la dimostrazione nel browser
 installer/            script e immagini dell'installer (NSIS)
 tests/                collaudo con server veri
 tools/cornici.py      prepara i caratteri del terminale, con linee e blocchi

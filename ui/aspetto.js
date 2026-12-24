@@ -22,11 +22,11 @@ const Look=(()=>{
  $('#case').onclick=()=>{{const k=cases();mon(k[(k.indexOf(c)+1)%k.length])}Sfx.switch();status('Monitor: '+NAMES[c])};
  // Schermo curvo: una mappa di spostamento, ricalcolata quando cambia la misura
  let on=store.get('curve',false),t=null;const scr=()=>$('#screens');
- function build(){const e=scr(),w=e.clientWidth,h=e.clientHeight;if(!on||!w||!h){e.style.filter='';return}
+ function build(){const E=$$('.scr'),set=v=>E.forEach(e=>e.style.filter=v),e=scr(),w=e.clientWidth,h=e.clientHeight;if(!on||!w||!h){set('');return}
   const n=128,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d'),im=x.createImageData(n,n),K=Math.min(w,h)*.05;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i/(n-1)*2-1,v=j/(n-1)*2-1,p=(j*n+i)*4;im.data[p]=128+u*v*v*127;im.data[p+1]=128+v*u*u*127;im.data[p+2]=128;im.data[p+3]=255}
   x.putImageData(im,0,0);let s=$('#curvo');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='curvo';s.setAttribute('width',0);s.setAttribute('height',0);s.style.position='absolute';document.body.append(s)}
   s.innerHTML=`<filter id="tubo" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${cv.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${(K*2).toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
-  e.style.filter='url(#tubo)'}
+  set('url(#tubo)')}
  new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,120)}).observe(scr());
- return{skin,skins:SKINS,mon,get case(){return c},get cases(){return Object.fromEntries(cases().map(k=>[k,NAMES[k]]))},curve:v=>{on=v;store.set('curve',v);build()}}})();
+ return{skin,skins:SKINS,mon,get case(){return c},get cases(){return Object.fromEntries(cases().map(k=>[k,NAMES[k]]))},rebuild:build,curve:v=>{on=v;store.set('curve',v);build()}}})();

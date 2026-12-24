@@ -1,5 +1,12 @@
 # Novità
 
+## 0.9.0 (24 dicembre 2026)
+
+- **Cartelle sincronizzate** (*File*, F11): copia del nuovo, specchio o nei due versi, tra PC, SFTP e condivisioni Windows. Vedi prima ogni modifica e parte solo dopo la tua conferma. Ciò che viene tolto o sostituito resta recuperabile.
+- **Monitor affiancati**: uno, due o quattro terminali vicini, ognuno con i suoi fosfori. All'avvio puoi riaprire le ultime sessioni con un clic.
+- **Tunnel**: apri dal PC un pannello o un database che ascolta solo dentro il suo apparecchio. *Trova servizi* li cerca per te.
+- **Proxmox**: macchine e container con memoria, disco e tempo di attività, console dei container nel terminale, avvio e arresto sempre con conferma.
+
 ## 0.8.0 (23 dicembre 2026)
 
 - **Salute**, una sezione nuova: la visita controlla dischi, RAID, temperature, servizi, errori, aggiornamenti e porte aperte. Legge soltanto e dice chiaramente che cosa non ha potuto verificare.

@@ -23,6 +23,7 @@
     <button data-go="file"><i data-ic="cab"></i>File</button>
     <button data-go="quadro" id="b-qua"><i data-ic="gauge"></i>Quadro</button>
     <button data-go="salute" id="b-sal"><i data-ic="med"></i>Salute</button>
+    <button data-go="pve" id="b-pve" hidden><i data-ic="pve"></i>Proxmox</button>
     <button id="b-opt"><i data-ic="opt"></i>Opzioni</button>
     <button id="b-upd" hidden></button>
     <form id="quick"><label for="addr">Collegati a</label><input id="addr" placeholder="ssh://utente@192.168.1.20" spellcheck="false" autocomplete="off"><button>Vai</button></form>
@@ -36,10 +37,11 @@
 
     <section id="terminale">
       <div class="mon">
-      <div class="tbar"><div id="tapes" role="tablist" aria-label="Sessioni"></div><div id="docks" role="group" aria-label="Pannello laterale"><button data-dock="file">File</button><button data-dock="cmd">Comandi</button><button data-dock="ia">Assistente</button></div></div>
+      <div class="tbar"><div id="tapes" role="tablist" aria-label="Sessioni"></div><div class="tr"><div id="lay" role="group" aria-label="Monitor affiancati"><button data-lay="1" title="Un monitor" aria-label="Un monitor"><i></i></button><button data-lay="2" title="Due monitor affiancati" aria-label="Due monitor affiancati"><i></i><i></i></button><button data-lay="4" title="Quattro monitor" aria-label="Quattro monitor"><i></i><i></i><i></i><i></i></button></div><div id="docks" role="group" aria-label="Pannello laterale"><button data-dock="file">File</button><button data-dock="cmd">Comandi</button><button data-dock="ia">Assistente</button></div></div></div>
+      <div class="mons">
       <div class="crt">
         <div class="vents" aria-hidden="true"></div>
-        <div class="well"><div class="tube"><div id="screens"></div><p id="noterm">Nessuna sessione aperta.<br>Scegli un apparecchio nella sezione Rete, oppure scrivi un indirizzo in alto.</p><div class="glass" aria-hidden="true"></div></div></div>
+        <div class="well"><div class="tube"><div id="screens" class="scr"></div><p id="noterm">Nessuna sessione aperta.<br>Scegli un apparecchio nella sezione Rete, oppure scrivi un indirizzo in alto.<br><button id="t-re" hidden></button></p><div class="glass" aria-hidden="true"></div></div></div>
         <div class="chin">
           <button class="badge" id="case" title="Cambia monitor"><i data-ic="logo"></i><span>Sum Connex</span></button>
           <div class="leds" aria-hidden="true"><span id="l-on">LINEA</span><span id="l-tx">TX</span><span id="l-rx">RX</span></div>
@@ -53,6 +55,7 @@
         </div>
       </div>
       </div>
+      </div>
       <aside id="dock" hidden></aside>
     </section>
 
@@ -60,7 +63,10 @@
 
     <section id="salute" class="desk"></section>
 
+    <section id="pve" class="desk"></section>
+
     <section id="file" class="desk">
+      <div class="win" id="sync" hidden></div>
       <div class="panes"><div class="win pane" id="p0"></div><div class="win pane" id="p1"></div></div>
       <div class="win queue"><header class="title"><h2>Trasferimenti</h2></header><div id="jobs"><p class="none">Nessun trasferimento. Scegli i file e premi F5 per copiarli nell'altro pannello.</p></div></div>
       <div class="fkeys" id="fkeys"></div>
@@ -75,6 +81,7 @@
 <script src="icone-vetro.js"></script>
 <script src="icons.js"></script>
 <script src="demo-salute.js"></script>
+<script src="demo-lab.js"></script>
 <script src="demo.js"></script>
 <script src="backend.js"></script>
 <script src="dialogs.js"></script>
@@ -83,14 +90,17 @@
 <script src="copie.js"></script>
 <script src="comandi.js"></script>
 <script src="accendi.js"></script>
+<script src="tunnel.js"></script>
 <script src="rete.js"></script>
 <script src="terminale.js"></script>
 <script src="editor.js"></script>
 <script src="file.js"></script>
+<script src="sincro.js"></script>
 <script src="assistente.js"></script>
 <script src="dock.js"></script>
 <script src="quadro.js"></script>
 <script src="salute.js"></script>
+<script src="proxmox.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

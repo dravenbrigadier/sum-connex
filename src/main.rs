@@ -2,7 +2,7 @@
 //! Ponte tra l'interfaccia e il motore.
 use serde_json::{json, Value};
 use std::sync::Arc;
-use sumconnex::engine::{ai, diario, medico, procedura, salute, book::Device, copies, files, monitor, scan, secrets::Secrets, serial, session, ssh, transfer, update, wol, Core, Res, Ui};
+use sumconnex::engine::{ai, diario, medico, procedura, proxmox, salute, sincro, tunnel, book::{Device, Pair, Tunnel}, copies, files, monitor, scan, secrets::Secrets, serial, session, ssh, transfer, update, wol, Core, Res, Ui};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 struct Window(AppHandle);
@@ -35,6 +35,7 @@ fn book_delete(c: C, id: String) -> Res<Vec<Device>> {
     c.secrets.delete(&format!("key:{id}"));
     c.secrets.delete(&format!("smb:{id}"));
     diario::forget(&c, &id);
+    tunnel::close_device(&c, &id);
     Ok(c.book.devices())
 }
 #[tauri::command]
@@ -364,6 +365,79 @@ fn plan_skip(c: C, id: u64, step: usize) -> Res<usize> {
     procedura::skip(&c, id, step)
 }
 
+/// "" = questo computer, id dell'apparecchio, oppure "smb:id".
+async fn place(c: &Arc<Core>, src: &str) -> Res<files::Fs> {
+    if src.is_empty() {
+        return Ok(files::Fs::Local);
+    }
+    let (id, via) = src.strip_prefix("smb:").map_or((src, ""), |x| (x, "smb"));
+    let mut d = known(c, id)?;
+    d.via = via.into();
+    files::get(c, Some(&d)).await
+}
+#[tauri::command]
+async fn sync_compare(c: C<'_>, id: u64, pair: Pair) -> Res<sincro::Preview> {
+    let (a, b) = (place(&c, &pair.a).await?, place(&c, &pair.b).await?);
+    sincro::compare(&c, id, a, &pair.a_dir, b, &pair.b_dir, &pair.mode, &pair.exclude, pair.keep).await
+}
+#[tauri::command]
+fn sync_stop(c: C, id: u64) {
+    c.sync_stop.fetch_max(id, std::sync::atomic::Ordering::Relaxed);
+}
+#[tauri::command]
+async fn sync_run(c: C<'_>, id: u64, chosen: Vec<usize>, stamp: String, pair: Pair, title: String, dest: String) -> Res<u64> {
+    let j = sincro::run(&c, id, chosen, &stamp, title, dest)?;
+    let _ = c.book.set_options(|o| if let Some(p) = o.pairs.iter_mut().find(|p| p.id == pair.id) { p.last = copies::now() });
+    Ok(j)
+}
+#[tauri::command]
+fn pairs(c: C) -> Value {
+    json!({ "pairs": c.book.options().pairs, "exclude": sincro::EXCLUDE, "kept": sincro::KEPT })
+}
+#[tauri::command]
+fn pair_put(c: C, pair: Pair) -> Res<()> {
+    c.book.set_options(|o| match o.pairs.iter_mut().find(|p| p.id == pair.id) {
+        Some(p) => *p = pair,
+        None => o.pairs.push(pair),
+    })
+}
+#[tauri::command]
+fn pair_delete(c: C, id: String) -> Res<()> {
+    c.book.set_options(|o| o.pairs.retain(|p| p.id != id))
+}
+#[tauri::command]
+fn tunnels(c: C) -> Vec<Value> {
+    tunnel::list(&c)
+}
+#[tauri::command]
+async fn tunnel_open(c: C<'_>, device: String, tunnel: Tunnel) -> Res<u16> {
+    let d = known(&c, &device)?;
+    tunnel::open(&c, &d, &tunnel).await
+}
+#[tauri::command]
+fn tunnel_close(c: C, id: String) {
+    tunnel::close(&c, &id)
+}
+#[tauri::command]
+async fn tunnel_find(c: C<'_>, device: String) -> Res<Vec<(u16, String)>> {
+    let d = known(&c, &device)?;
+    tunnel::find(&c, &d).await
+}
+#[tauri::command]
+async fn pve_view(c: C<'_>, device: String) -> Res<proxmox::View> {
+    let d = known(&c, &device)?;
+    proxmox::view(&c, &d).await
+}
+#[tauri::command]
+async fn pve_act(c: C<'_>, device: String, id: u32, name: String, act: String) -> Res<()> {
+    let d = known(&c, &device)?;
+    proxmox::act(&c, &d, id, &name, &act).await
+}
+#[tauri::command]
+fn pve_leave(c: C) {
+    proxmox::leave(&c)
+}
+
 #[tauri::command]
 async fn ai_find(c: C<'_>) -> Res<Value> {
     let k = c.inner().clone();
@@ -470,7 +544,8 @@ fn main() {
             init, book_put, book_delete, forget_secrets, host_key, forget_host_key, answer, term_open, term_write, term_resize, term_ack, term_close,
             serial_ports, fs_list, fs_mkdir, fs_rename, fs_delete, fs_chmod, fs_peek, fs_close, copy, job_cancel, scan_net, open_web, options, set_options, update_check, update_install,
             edit_open, edit_save, copies_list, copies_read, copies_run, copies_due, copies_restore, probe, probe_stop, alive, wake, mac_find, mac_check, ai_find, ai_check, ai_lan, ai_set, ai_ask, ai_stop,
-            visit, health, health_all, changes, report, cause, morning, morning_set, plan, plan_run, plan_stop, plan_skip
+            visit, health, health_all, changes, report, cause, morning, morning_set, plan, plan_run, plan_stop, plan_skip,
+            sync_compare, sync_stop, sync_run, pairs, pair_put, pair_delete, tunnels, tunnel_open, tunnel_close, tunnel_find, pve_view, pve_act, pve_leave
         ])
         .run(tauri::generate_context!());
     if let Err(e) = r {

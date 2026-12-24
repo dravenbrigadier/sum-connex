@@ -18,12 +18,12 @@ impl Default for Jobs {
     }
 }
 
-struct Job {
-    id: u64,
-    core: Arc<Core>,
+pub(super) struct Job {
+    pub(super) id: u64,
+    pub(super) core: Arc<Core>,
     stop: Arc<AtomicBool>,
     done: AtomicU64,
-    total: AtomicU64,
+    pub(super) total: AtomicU64,
     skipped: AtomicU64,
     started: Instant,
     last: Mutex<Instant>,
@@ -31,28 +31,40 @@ struct Job {
     all: Mutex<Option<bool>>,
 }
 
-const STOPPED: &str = "Annullato";
+pub(super) const STOPPED: &str = "Annullato";
 
 /// Copia (o sposta) gli elementi nella cartella `to_dir`. Restituisce subito il numero del lavoro.
 pub fn start(core: &Arc<Core>, from: Fs, paths: Vec<String>, to: Fs, to_dir: String, dest: String, mv: bool) -> u64 {
+    let first = Fs::base(&paths[0]);
+    let title = if paths.len() > 1 { format!("{first} e altri {}", paths.len() - 1) } else { first };
+    spawn(core, title, dest, move |j| async move {
+        j.run(&from, &paths, &to, &to_dir, mv).await?;
+        let n = j.skipped.load(Relaxed);
+        Ok((if n > 0 { format!("Fatto, {n} saltati") } else { "Fatto".into() }, vec![]))
+    })
+}
+
+/// Mette in coda un lavoro. Alla fine il lavoro dà un testo e l'elenco di ciò che non ha fatto.
+pub(super) fn spawn<F, T>(core: &Arc<Core>, title: String, dest: String, f: F) -> u64
+where
+    F: FnOnce(Arc<Job>) -> T + Send + 'static,
+    T: std::future::Future<Output = Res<(String, Vec<String>)>> + Send,
+{
     let id = core.id();
     let stop = Arc::new(AtomicBool::new(false));
     core.jobs.cancel.lock().unwrap().insert(id, stop.clone());
-    let first = Fs::base(&paths[0]);
-    let title = if paths.len() > 1 { format!("{first} e altri {}", paths.len() - 1) } else { first };
     core.ui.emit("job", json!({ "id": id, "title": title, "dest": dest, "state": "wait" }));
-    let j = Job { id, core: core.clone(), stop, done: 0.into(), total: 0.into(), skipped: 0.into(), started: Instant::now(), last: Mutex::new(Instant::now()), all: Default::default() };
+    let j = Arc::new(Job { id, core: core.clone(), stop, done: 0.into(), total: 0.into(), skipped: 0.into(), started: Instant::now(), last: Mutex::new(Instant::now()), all: Default::default() });
     tokio::spawn(async move {
         let _slot = j.core.jobs.slots.acquire().await;
-        let r = j.run(&from, &paths, &to, &to_dir, mv).await;
+        let r = f(j.clone()).await;
         j.core.jobs.cancel.lock().unwrap().remove(&id);
-        let (state, text) = match r {
-            Ok(()) if j.skipped.load(Relaxed) > 0 => ("done", format!("Fatto, {} saltati", j.skipped.load(Relaxed))),
-            Ok(()) => ("done", "Fatto".into()),
-            Err(e) if e == STOPPED => ("stopped", e),
-            Err(e) => ("error", e),
+        let (state, text, report) = match r {
+            Ok((t, r)) => ("done", t, r),
+            Err(e) if e == STOPPED => ("stopped", e, vec![]),
+            Err(e) => ("error", e, vec![]),
         };
-        j.core.ui.emit("job", json!({ "id": id, "state": state, "text": text, "done": j.done.load(Relaxed), "total": j.total.load(Relaxed) }));
+        j.core.ui.emit("job", json!({ "id": id, "state": state, "text": text, "report": report, "done": j.done.load(Relaxed), "total": j.total.load(Relaxed) }));
     });
     id
 }
@@ -72,7 +84,7 @@ struct Item {
 }
 
 impl Job {
-    fn check(&self) -> Res<()> {
+    pub(super) fn check(&self) -> Res<()> {
         if self.stop.load(Relaxed) { Err(STOPPED.into()) } else { Ok(()) }
     }
 
@@ -171,7 +183,7 @@ impl Job {
         r
     }
 
-    async fn pump(&self, from: &Fs, to: &Fs, a: &str, b: &str) -> Res<u64> {
+    pub(super) async fn pump(&self, from: &Fs, to: &Fs, a: &str, b: &str) -> Res<u64> {
         let mut rd = from.reader(a).await?;
         let mut wr = to.writer(b).await?;
         let mut n = 0u64;
@@ -207,7 +219,7 @@ impl Job {
     }
 }
 
-fn same_place(a: &Fs, b: &Fs) -> bool {
+pub(super) fn same_place(a: &Fs, b: &Fs) -> bool {
     match (a, b) {
         (Fs::Local, Fs::Local) => true,
         (Fs::Sftp(x), Fs::Sftp(y)) => Arc::ptr_eq(x, y),
