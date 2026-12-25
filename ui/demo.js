@@ -1,6 +1,7 @@
 // Motore simulato: stessi comandi del motore Rust, dati inventati.
 // Serve per provare l'interfaccia nel browser e per le schermate del progetto.
 const Demo=(()=>{
+let UPD=0;
 const Dv=(group,icon,name,host,proto,port,x={})=>({id:name.toLowerCase().replace(/\W/g,''),group,icon,name,host,proto,port,user:'',key_path:'',legacy:false,smb:false,smb_user:'',via:'',commands:[],watch:false,backup:[],backup_days:0,wake:false,mac:'',web:'',notes:'',baud:115200,bits:8,parity:'none',stop:1,flow:'none',phosphor:'',...x});
 let devices=[
  Dv('Infrastruttura','router','Router','192.168.1.1','web',0,{web:'https://192.168.1.1',notes:'Router fibra'}),
@@ -73,7 +74,7 @@ const cmd={
   setTimeout(async()=>{on('job',{id,title:names[0],dest,state:'wait'});for(let k=0;k<20;k++){await wait(70);on('job',{id,state:'run',done:total*k/20,total,speed:48e6})}
    for(const x of L){if(!B[b].some(y=>name(y)===name(x)))B[b].push(x);if(x.endsWith('/'))B[b+x]??=[...(A[a+x]||[])]}if(mv)A[a]=A[a].filter(x=>!L.includes(x));on('job',{id,state:'done',text:'Fatto',done:total,total})});return id},
  options:()=>({auto_update:true,token:false}),
- update_check:({auto})=>auto?null:{version:'9.9.9',notes:'- Novità simulata, solo per vedere la finestra.',date:'2026-12-22',size:5e6},
+ update_check:()=>new URLSearchParams(location.search).has('nuova')||UPD++?{version:'9.9.9',notes:'- Novità simulata, solo per vedere la finestra.',date:'2026-12-22',size:5e6}:null,
  update_install:async()=>{for(let i=1;i<=20;i++){await wait(60);on('update',{done:i*25e4,total:5e6})}throw'Nella dimostrazione non si installa niente.'},
  scan_net:async()=>{for(let i=1;i<=10;i++){await wait(110);on('scan',{done:i*25,total:254});if(i===4)on('found',{host:'192.168.1.31',ports:[445,3389]});if(i===8)on('found',{host:'192.168.1.80',ports:[80,8080]})}return 2}
 };

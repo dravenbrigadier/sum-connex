@@ -125,9 +125,8 @@ pub struct HostKey {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Options {
-    /// Controllo degli aggiornamenti all'avvio, al massimo una volta al giorno
+    /// Controllo degli aggiornamenti a ogni avvio
     pub auto_update: bool,
-    pub last_check: u64,
     /// Versione usata l'ultima volta, per dire quando è cambiata
     pub last_version: String,
     /// IA locale: spenta finché l'utente non la accende
@@ -144,7 +143,7 @@ pub struct Options {
 }
 impl Default for Options {
     fn default() -> Self {
-        Options { auto_update: true, last_check: 0, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new(), ai_api: String::new(), morning: false, morning_last: String::new(), pairs: vec![] }
+        Options { auto_update: true, last_version: String::new(), ai: false, ai_url: String::new(), ai_model: String::new(), ai_api: String::new(), morning: false, morning_last: String::new(), pairs: vec![] }
     }
 }
 

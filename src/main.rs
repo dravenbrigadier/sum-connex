@@ -167,20 +167,9 @@ fn set_options(c: C, auto_update: bool, token: Option<String>) -> Res<()> {
     }
     c.book.set_options(|o| o.auto_update = auto_update)
 }
-/// `auto`: controllo silenzioso all'avvio, al massimo una volta al giorno.
 #[tauri::command]
-async fn update_check(c: C<'_>, auto: bool) -> Res<Option<update::Update>> {
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let o = c.book.options();
-    if auto && (!o.auto_update || now.saturating_sub(o.last_check) < 86_400) {
-        return Ok(None);
-    }
-    let r = find_update(&c).await;
-    if r.is_ok() {
-        // Se c'è una versione nuova lo si ripete anche al prossimo avvio
-        let _ = c.book.set_options(|o| o.last_check = if matches!(r, Ok(None)) { now } else { 0 });
-    }
-    r
+async fn update_check(c: C<'_>) -> Res<Option<update::Update>> {
+    find_update(&c).await
 }
 async fn find_update(c: &Arc<Core>) -> Res<Option<update::Update>> {
     let c = c.clone();

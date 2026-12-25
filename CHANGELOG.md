@@ -1,5 +1,9 @@
 # Novità
 
+## 0.10.1 (25 dicembre 2026)
+
+- **Controllo degli aggiornamenti a ogni avvio**, non più una volta al giorno. Se c'è una versione nuova il programma la propone da solo; con *Più tardi* resta il pulsante in alto. Se la rete non è ancora pronta, riprova.
+
 ## 0.10.0 (25 dicembre 2026)
 
 - **Aspetto Amiga**: quattro colori soli, blu, bianco, nero e arancio, finestre a righe e un carattere 8x8 disegnato per il progetto, utilizzabile anche nel terminale. Ha il suo monitor, *Casa 1985*, con testo bianco su blu.

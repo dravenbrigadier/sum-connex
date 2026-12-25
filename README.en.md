@@ -122,7 +122,7 @@ Sum Connex takes two classics as its reference: **[PuTTY](https://www.chiark.gre
 
 ## Installing and updating
 
-Download `SumConnex-Setup-<version>.exe` from [Releases](https://github.com/dravenbrigadier/sum-connex/releases/latest). Windows 10 or 11, 64-bit, no administrator rights. The installer is not code-signed, so Windows may show a SmartScreen notice. The program then checks Releases once a day, verifies the SHA-256 digest and updates itself; you can turn this off in *Opzioni*.
+Download `SumConnex-Setup-<version>.exe` from [Releases](https://github.com/dravenbrigadier/sum-connex/releases/latest). Windows 10 or 11, 64-bit, no administrator rights. The installer is not code-signed, so Windows may show a SmartScreen notice. The program then checks Releases every time it starts, offers the new version, verifies the SHA-256 digest and updates itself; you can turn this off in *Opzioni*.
 
 ## Building
 

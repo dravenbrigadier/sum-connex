@@ -291,7 +291,7 @@ Scarica `SumConnex-Setup-<versione>.exe` dalle [Release](https://github.com/drav
 
 ## Aggiornamenti
 
-All'avvio, al massimo una volta al giorno, Sum Connex guarda se nelle Release c'è una versione più recente e in quel caso mostra un pulsante giallo in alto. Con un clic scarica l'installer, ne controlla l'impronta SHA-256, si chiude, si aggiorna e si riapre. Il controllo si può spegnere, o fare a mano, da **Opzioni**.
+A ogni avvio Sum Connex guarda se nelle Release c'è una versione più recente. Se c'è te la propone da solo; se scegli *Più tardi* resta un pulsante in alto. Con un clic scarica l'installer, ne controlla l'impronta SHA-256, si chiude, si aggiorna e si riapre. Il controllo si può spegnere, o fare a mano, da **Opzioni**.
 
 ## Compilare dai sorgenti
 
