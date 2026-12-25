@@ -1,4 +1,6 @@
 @font-face{font-family:"Sum Bit";src:url(fonts/sumbit.woff2)}
+@font-face{font-family:Otto;src:url(fonts/otto-box.woff2);unicode-range:U+2500-259F}
+@font-face{font-family:Otto;src:url(fonts/otto.woff2);unicode-range:U+0-24FF,U+25A0-FFFF}
 @font-face{font-family:MDA;src:url(fonts/mda-box.woff2)}
 @font-face{font-family:MDA;src:url(fonts/mda.woff2)}
 @font-face{font-family:VT220;src:url(fonts/vt220-box.woff2)}
@@ -296,8 +298,8 @@ dialog::backdrop{background:#0008}
 [data-skin=vetro] #splash{background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(77,255,136,.17),transparent 75%),radial-gradient(ellipse at 60% 75%,#1f7dc4,#0d437f 45%,#061f40)}
 @media(max-width:900px){[data-case=ufficio] .crt{padding:12px 10px 0}[data-case=ufficio] .well{border-width:14px}[data-case=ufficio] :is(#screens,.scr){inset:16px 14px}}
 
-/* fosforo "Carta": nero su bianco, solo nel monitor compatto */
-body:not([data-case=compatto]) .phos [data-ph=carta]{display:none}
+/* fosfori speciali: "Carta" solo nei monitor Mac, "Blu" solo nel monitor "Casa" */
+body:not([data-case=compatto],[data-case=grafite]) .phos [data-ph=carta],body:not([data-case=casa]) .phos [data-ph=blu]{display:none}
 
 .svcr{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #0003;padding:6px 0;overflow-wrap:anywhere}.svcr button{flex:none;padding:7px 12px!important}#i-lan{justify-self:start;padding:7px 12px}
 

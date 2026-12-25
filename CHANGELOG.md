@@ -1,5 +1,11 @@
 # Novità
 
+## 0.10.0 (25 dicembre 2026)
+
+- **Aspetto Amiga**: quattro colori soli, blu, bianco, nero e arancio, finestre a righe e un carattere 8x8 disegnato per il progetto, utilizzabile anche nel terminale. Ha il suo monitor, *Casa 1985*, con testo bianco su blu.
+- **Aspetto Mac anni 90**, al posto di quello in bianco e nero: grigio platino, barre a righe, pulsanti in rilievo e cartelle lavanda. Il monitor è *Platino 1999*; il *Compatto 1984* resta tra le scelte.
+- Ogni aspetto ricorda il proprio monitor; i monitor Amiga e Mac ricordano anche i fosfori.
+
 ## 0.9.0 (24 dicembre 2026)
 
 - **Cartelle sincronizzate** (*File*, F11): copia del nuovo, specchio o nei due versi, tra PC, SFTP e condivisioni Windows. Vedi prima ogni modifica e parte solo dopo la tua conferma. Ciò che viene tolto o sostituito resta recuperabile.

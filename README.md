@@ -142,8 +142,12 @@ Immagini della dimostrazione: apparecchi, indirizzi e file sono inventati.
 <td><a href="docs/screenshots/09-vt220.jpg"><img src="docs/screenshots/09-vt220.jpg" alt="Caratteri del DEC VT220"></a><p align="center"><sub><b>DEC VT220</b> · il carattere del 1983 a fosfori ambra</sub></p></td>
 </tr>
 <tr>
-<td><a href="docs/screenshots/10-mac.jpg"><img src="docs/screenshots/10-mac.jpg" alt="Aspetto Mac anni 80"></a><p align="center"><sub><b>Mac anni 80</b> · schedario in bianco e nero</sub></p></td>
-<td><a href="docs/screenshots/11-mac-terminale.jpg"><img src="docs/screenshots/11-mac-terminale.jpg" alt="Monitor compatto, nero su bianco"></a><p align="center"><sub><b>Mac anni 80</b> · monitor Compatto 1984</sub></p></td>
+<td><a href="docs/screenshots/10-mac.jpg"><img src="docs/screenshots/10-mac.jpg" alt="Aspetto Mac anni 90"></a><p align="center"><sub><b>Mac anni 90</b> · schedario in grigio platino</sub></p></td>
+<td><a href="docs/screenshots/11-mac-terminale.jpg"><img src="docs/screenshots/11-mac-terminale.jpg" alt="Monitor Platino 1999, nero su bianco"></a><p align="center"><sub><b>Mac anni 90</b> · monitor Platino 1999</sub></p></td>
+</tr>
+<tr>
+<td><a href="docs/screenshots/17-amiga.jpg"><img src="docs/screenshots/17-amiga.jpg" alt="Aspetto Amiga"></a><p align="center"><sub><b>Amiga</b> · schedario in quattro colori</sub></p></td>
+<td><a href="docs/screenshots/18-amiga-terminale.jpg"><img src="docs/screenshots/18-amiga-terminale.jpg" alt="Monitor Casa 1985, bianco su blu"></a><p align="center"><sub><b>Amiga</b> · monitor Casa 1985</sub></p></td>
 </tr>
 </table>
 
@@ -168,7 +172,7 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 - **Telnet**, **porta seriale** (velocità, bit, parità, stop, controllo di flusso) e **TCP diretto**.
 - Più sessioni insieme, 10.000 righe di storico, ricollegamento con Invio.
 - Emulazione xterm con 256 colori e colori reali; a fosfori diventano sfumature della stessa tinta.
-- Monitor regolabile: fosfori per ogni apparecchio, luminosità, righe, dimensione del testo e otto caratteri.
+- Monitor regolabile: fosfori per ogni apparecchio, luminosità, righe, dimensione del testo e nove caratteri.
 - **Caratteri originali**, punto per punto e con le proporzioni di allora: schede IBM MDA, CGA, EGA e VGA, terminale DEC VT220.
 - Cinque monitor a scelta, suoni e schermo curvo facoltativi.
 - **File accanto al terminale**, sullo stesso apparecchio: il pannello segue la cartella della shell quando questa la scrive nel titolo, come fanno Debian, Ubuntu e Raspberry Pi OS.
@@ -177,7 +181,8 @@ Sum Connex è scritto da zero in **Rust + Tauri** e non contiene il loro codice.
 ### Aspetto
 - **Vetro**: cornici trasparenti e riflessi, nello spirito dei desktop di fine anni 2000.
 - **Classico**: grigio e blu dei primi anni 90. Si cambia da Opzioni.
-- **Mac anni 80**: solo bianco, nero e retini, barra dei menu, finestre a righe e un carattere a punti disegnato per il progetto. Ha un monitor tutto suo, compatto e con testo nero su bianco.
+- **Amiga**: blu, bianco, nero e arancio, come gli schermi a quattro colori di allora, con un carattere 8x8 disegnato per il progetto. Il suo monitor, *Casa 1985*, scrive in bianco su blu.
+- **Mac anni 90**: grigio platino, barre a righe, pulsanti in rilievo, cartelle lavanda. Ha due monitor suoi, *Platino 1999* e *Compatto 1984*, con testo nero su bianco.
 
 ### File
 - Due pannelli, ognuno su questo computer o su un apparecchio, con **SFTP** o con le **condivisioni Windows** (SMB 2 e 3). Si copia anche **da un apparecchio all'altro**.
@@ -345,7 +350,8 @@ ui/                   interfaccia (HTML, CSS e JavaScript senza framework)
 installer/            script e immagini dell'installer (NSIS)
 tests/                collaudo con server veri
 tools/cornici.py      prepara i caratteri del terminale, con linee e blocchi
-tools/bit.py          disegna "Sum Bit", il carattere dell'aspetto Mac anni 80
+tools/bit.py          disegna "Sum Bit", il carattere dell'aspetto Mac anni 90
+tools/otto.py         disegna "Sum Otto", il carattere 8x8 dell'aspetto Amiga
 tools/rom.py          trasforma i caratteri originali dei terminali, punto per punto
 docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 ```
@@ -354,7 +360,7 @@ docs/ANALISI.md       studio di PuTTY e WinSCP, architettura e rischi
 
 Grazie a Simon Tatham e agli autori di [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), e a Martin Přikryl e agli autori di [WinSCP](https://winscp.net), che sono il punto di riferimento del progetto. Sum Connex è indipendente e non è affiliato a nessuno dei due.
 
-Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [smb2](https://crates.io/crates/smb2), [xterm.js](https://xtermjs.org) e i caratteri [IBM Plex Mono](https://github.com/IBM/plex) (qui adattato con il nome "Sum Nitido"), [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL), [3270font](https://github.com/rbanffy/3270font) (BSD), [Glass TTY VT220](https://github.com/svofski/glasstty) (pubblico dominio). I caratteri delle schede IBM vengono dalla [raccolta di VileR](https://github.com/viler-int10h/vga-text-mode-fonts); i dettagli sono in `ui/fonts/LICENSE-ibm.txt`. IBM, DEC, Mac e Windows sono marchi dei rispettivi proprietari, estranei al progetto.
+Il programma usa [Tauri](https://tauri.app), [russh](https://github.com/Eugeny/russh), [smb2](https://crates.io/crates/smb2), [xterm.js](https://xtermjs.org) e i caratteri [IBM Plex Mono](https://github.com/IBM/plex) (qui adattato con il nome "Sum Nitido"), [VT323](https://fonts.google.com/specimen/VT323), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) e [Arimo](https://fonts.google.com/specimen/Arimo) (OFL), [3270font](https://github.com/rbanffy/3270font) (BSD), [Glass TTY VT220](https://github.com/svofski/glasstty) (pubblico dominio). I caratteri delle schede IBM vengono dalla [raccolta di VileR](https://github.com/viler-int10h/vga-text-mode-fonts); i dettagli sono in `ui/fonts/LICENSE-ibm.txt`. IBM, DEC, Amiga, Mac e Windows sono marchi dei rispettivi proprietari, estranei al progetto.
 
 Le versioni sono descritte in [CHANGELOG.md](CHANGELOG.md).
 

@@ -10,13 +10,13 @@ const Sfx=(()=>{let ac=null,on=store.get('snd',false);
 
 const Look=(()=>{
  const skin=v=>{document.body.dataset.skin=v;store.set('skin',v);setCase();Term.retheme();$$('svg[data-n]').forEach(s=>s.outerHTML=icon(s.dataset.n))};
- const SKINS={vetro:'Vetro',classico:'Classico',mac:'Mac anni 80'};
+ const SKINS={vetro:'Vetro',classico:'Classico',amiga:'Amiga',mac:'Mac anni 90'};
  $('#skin').onclick=()=>{const k=Object.keys(SKINS);skin(k[(k.indexOf(document.body.dataset.skin)+1)%k.length]);status('Aspetto: '+SKINS[document.body.dataset.skin])};
- const ALL=['compatto','ufficio','avorio','nero','legno','arancio'],NAMES={compatto:'Compatto 1984',ufficio:'Ufficio 1981',avorio:'Avorio',nero:'Nero da laboratorio',legno:'Legno anni 70',arancio:'Arancio pop'};
- // Il compatto esiste solo con l'aspetto Mac, che ricorda il proprio monitor a parte
- const mac=()=>document.body.dataset.skin==='mac',cases=()=>ALL.filter(k=>mac()||k!=='compatto');let c;
- const setCase=()=>{c=store.get(mac()?'monMac':'mon',cases()[0]);if(!cases().includes(c))c=cases()[0];document.body.dataset.case=c};setCase();
- const mon=v=>{store.set(mac()?'monMac':'mon',v);setCase();Term.retheme()};
+ const ALL=['casa','grafite','compatto','ufficio','avorio','nero','legno','arancio'],NAMES={casa:'Casa 1985',grafite:'Platino 1999',compatto:'Compatto 1984',ufficio:'Ufficio 1981',avorio:'Avorio',nero:'Nero da laboratorio',legno:'Legno anni 70',arancio:'Arancio pop'};
+ // Alcuni monitor esistono solo con il loro aspetto, che ricorda la scelta a parte
+ const ONLY={casa:'amiga',grafite:'mac',compatto:'mac'},KEY={mac:'monMac9',amiga:'monAmiga'},sk=()=>document.body.dataset.skin,mk=()=>KEY[sk()]||'mon',cases=()=>ALL.filter(k=>!ONLY[k]||ONLY[k]===sk());let c;
+ const setCase=()=>{c=store.get(mk(),cases()[0]);if(!cases().includes(c))c=cases()[0];document.body.dataset.case=c};setCase();
+ const mon=v=>{store.set(mk(),v);setCase();Term.retheme()};
  // Le manopole girano con il valore
  $$('.knob input').forEach(e=>{const f=()=>e.parentElement.style.setProperty('--v',(e.value-e.min)/(e.max-e.min));e.addEventListener('input',f);setTimeout(f)});
  $('#case').onclick=()=>{{const k=cases();mon(k[(k.indexOf(c)+1)%k.length])}Sfx.switch();status('Monitor: '+NAMES[c])};

@@ -27,8 +27,8 @@ share:'k 2 5 13 3;y 3 6 11 3;k 2 8 28 14;y 3 9 26 12;w 3 9 26 1;k 14 22 4 4;k 4 
 opt:'k 3 4 26 24;w 4 5 24 22;n 4 5 24 4;k 8 12 7 7;w 9 13 5 5;k 10 15 1 1;k 11 16 1 1;k 12 15 1 1;k 13 14 1 1;k 8 20 7 6;w 9 21 5 4;d 17 15 9 2;d 17 22 9 2',
 ser:'k 2 10 28 12;g 3 11 26 10;k 6 13 20 6;s 7 14 18 4;k 9 15 1 1;k 12 15 1 1;k 15 15 1 1;k 18 15 1 1;k 21 15 1 1;k 10 17 1 1;k 13 17 1 1;k 16 17 1 1;k 19 17 1 1;d 14 22 4 8'
 };
-// In bianco e nero ogni colore diventa bianco, nero o un retino a scacchi, come sugli schermi a un bit
-const BN={k:'#000',n:'#000',m:'#000',w:'#fff',g:'#fff',s:'#fff',y:'#fff',c:'#fff',l:'#fff'};
-document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="retino" width="2" height="2" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h2v2H0z"/><path d="M0 0h1v1H0zM1 1h1v1H1z"/></pattern></defs></svg>');
-const icon=n=>{const k=document.body.dataset.skin,o=`<svg viewBox="0 0 32 32" data-n="${n}" aria-hidden="true">`;if(k==='vetro')return o+ICV[n]+'</svg>';
- return o+IC[n].split(';').map(r=>{const[c,x,y,w,h]=r.split(' ');return`<rect fill="${k==='mac'?BN[c]||'url(#retino)':PAL[c]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`}).join('')+'</svg>'};
+// Aspetto Amiga: quattro colori soli, come sullo schermo di allora. Aspetto Mac: tinte morbide e cartelle lavanda.
+const AM={k:'#000',w:'#fff',g:'#fff',s:'#fff',c:'#fff',l:'#fff',d:'#05a',n:'#05a',b:'#05a',t:'#05a',m:'#05a',y:'#f80',o:'#f80',r:'#f80',e:'#f80'};
+const PM={k:'#22222e',w:'#fff',g:'#d6d6de',d:'#8a8a99',y:'#ffd84a',o:'#c98a2c',n:'#3a4fa0',b:'#4a6ee0',t:'#5b86c9',c:'#a9dcff',r:'#d8432f',e:'#3aa648',l:'#8bf0a0',m:'#7a5ab8',s:'#e9e6f2'},PF={...PM,y:'#b9bbf2',w:'#e6e7ff',o:'#7f82c8'},FOLD=['dir','up','share'];
+const icon=n=>{const k=document.body.dataset.skin,o=`<svg viewBox="0 0 32 32" data-n="${n}" aria-hidden="true">`;if(k==='vetro')return o+ICV[n]+'</svg>';const T=k==='amiga'?AM:k==='mac'?FOLD.includes(n)?PF:PM:PAL;
+ return o+IC[n].split(';').map(r=>{const[c,x,y,w,h]=r.split(' ');return`<rect fill="${T[c]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`}).join('')+'</svg>'};

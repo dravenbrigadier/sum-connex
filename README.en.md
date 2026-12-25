@@ -31,7 +31,7 @@
 ## At a glance
 
 - **Terminal**: SSH, Telnet, serial and raw connections inside a 1970s/80s monitor with curved glass, scan lines and green, amber, white or colour phosphors.
-- **Files**: two panes side by side, this computer and the device, with glass frames and glossy icons, an early Windows look, or a black and white 1980s Mac look. Copy, synchronise, queue.
+- **Files**: two panes side by side, this computer and the device, with glass frames and glossy icons, an early Windows look, a four-colour Amiga look, or a platinum 1990s Mac look. Copy, synchronise, queue.
 - **Network**: finds the devices that are on, recognises their services and suggests how to connect.
 - **Control panel**: gauges and lamps for load, memory, temperature and disks, with an alert when a device stops answering.
 - **Local AI assistant**: explains errors and suggests commands with Strata, Basalt, Ollama, LM Studio or any OpenAI or Anthropic compatible server, found on any local port. It never runs anything, and nothing leaves your network.
@@ -67,8 +67,12 @@ Demo images, in Italian: devices, addresses and files are made up.
 <td><img src="docs/screenshots/09-vt220.jpg" alt="DEC VT220 font"></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/10-mac.jpg" alt="1980s Mac look"></td>
-<td><img src="docs/screenshots/11-mac-terminale.jpg" alt="Compact monitor, black on white"></td>
+<td><img src="docs/screenshots/10-mac.jpg" alt="1990s Mac look"></td>
+<td><img src="docs/screenshots/11-mac-terminale.jpg" alt="Platinum 1999 monitor, black on white"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/17-amiga.jpg" alt="Amiga look"></td>
+<td><img src="docs/screenshots/18-amiga-terminale.jpg" alt="Home 1985 monitor, white on blue"></td>
 </tr>
 </table>
 
@@ -126,7 +130,7 @@ With [Rust](https://rustup.rs) stable on Windows 10 or 11: `cargo build --releas
 
 ## Credits
 
-Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. It uses [xterm.js](https://xtermjs.org) (MIT) and fonts based on IBM Plex Mono, VT323, Silkscreen, Arimo (OFL) 3270font (BSD) and Glass TTY VT220 (public domain). The IBM adapter fonts come from [VileR's collection](https://github.com/viler-int10h/vga-text-mode-fonts); see `ui/fonts/LICENSE-ibm.txt`. IBM, DEC, Mac and Windows are trademarks of their owners, unrelated to this project.
+Thanks to Simon Tatham and the [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/) authors, and to Martin Přikryl and the [WinSCP](https://winscp.net) authors. Sum Connex is independent and affiliated with neither. It uses [xterm.js](https://xtermjs.org) (MIT) and fonts based on IBM Plex Mono, VT323, Silkscreen, Arimo (OFL) 3270font (BSD) and Glass TTY VT220 (public domain). The IBM adapter fonts come from [VileR's collection](https://github.com/viler-int10h/vga-text-mode-fonts); see `ui/fonts/LICENSE-ibm.txt`. IBM, DEC, Amiga, Mac and Windows are trademarks of their owners, unrelated to this project.
 
 ## License
 
